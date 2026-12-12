@@ -144,7 +144,11 @@ def compile_edition(folder):
                   for name in [MASTER.name,*files] if Path(name).suffix in formats]}
     page=OUT/'index.html'
     tag='<script type="application/ld+json">'+json.dumps(metadata).replace('<',r'\u003c')+'</script>'
-    page.write_text(page.read_text(encoding='utf8').replace('</head>',tag+'</head>'),encoding='utf8',newline='\n')
+    html=page.read_text(encoding='utf8').replace('</head>',tag+'</head>')
+    for asset in ('model.js','app.js','style.css'):
+        fingerprint=hashlib.sha256((OUT/asset).read_bytes()).hexdigest()[:12]
+        html=html.replace('"'+asset+'"','"'+asset+'?v='+fingerprint+'"')
+    page.write_text(html,encoding='utf8',newline='\n')
     for name in files:        shutil.copyfile(folder/name,OUT/'data'/name)
     print('Built',edition,len(data),'profiles and',sum(len(i['y']) for i in info.values()),'youth source records')
 
