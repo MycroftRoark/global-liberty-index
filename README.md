@@ -1,10 +1,10 @@
-# OLEFI · Global Liberty Index & Youth Rights Index
+# Global Liberty Index & Youth Rights Index
 
-[Explore Global Liberty](https://mycroftroark.github.io/olefi/) · [Explore Youth Rights](https://mycroftroark.github.io/olefi/#youth) · [Compare jurisdictions](https://mycroftroark.github.io/olefi/#compare/IRL,TON) · [Download edition 2026.1](OLEFI_2026.1.zip)
+[Explore Global Liberty](https://mycroftroark.github.io/global-liberty-index/) · [Explore Youth Rights](https://mycroftroark.github.io/global-liberty-index/#youth) · [Compare jurisdictions](https://mycroftroark.github.io/global-liberty-index/#compare/IRL,TON) · [Download edition 2026.1](GLI_2026.1.zip)
 
-**How much freedom does a person actually have?** OLEFI measures the freedom to act peacefully, exercise control over one's body and property, and associate voluntarily in 184 jurisdictions. Its libertarian standard applies to young people as well as adults.
+**How much freedom does a person actually have?** The Global Liberty Index measures the freedom to act peacefully, exercise control over one's body and property, and associate voluntarily in 184 jurisdictions. Its libertarian standard applies to young people as well as adults.
 
-Economic freedom alone cannot tell us whether someone can leave home, work independently, criticize the government, move across a border or refuse compulsory service. OLEFI extends the comparative work of Fraser, Heritage and Cato with independent legal assessments and makes those choices visible down to the individual indicator.
+Economic freedom alone cannot tell us whether someone can leave home, work independently, criticize the government, move across a border or refuse compulsory service. The Global Liberty Index extends the comparative work of Fraser, Heritage and Cato with independent legal assessments and makes those choices visible down to the individual indicator.
 
 ## Two indices, one edition
 
@@ -16,11 +16,11 @@ Open a country to inspect the evidence. Switch the table to Coverage or Sensitiv
 
 ## Data and citation
 
-OLEFI (2026). *Global Liberty Index and Youth Rights Index* (Version 2026.1) [Data set]. https://github.com/MycroftRoark/olefi
+Global Liberty Index (2026). *Global Liberty Index and Youth Rights Index* (Version 2026.1) [Data set]. https://github.com/MycroftRoark/global-liberty-index
 
-[Methodology](https://mycroftroark.github.io/olefi/data/METHODOLOGY.md) · [Data dictionary](https://mycroftroark.github.io/olefi/data/DATA_DICTIONARY.md) · [Edition report](https://mycroftroark.github.io/olefi/data/REPORT.md) · [Citation metadata](CITATION.cff) · [Data and sources](https://mycroftroark.github.io/olefi/#data)
+[Methodology](https://mycroftroark.github.io/global-liberty-index/data/METHODOLOGY.md) · [Data dictionary](https://mycroftroark.github.io/global-liberty-index/data/DATA_DICTIONARY.md) · [Edition report](https://mycroftroark.github.io/global-liberty-index/data/REPORT.md) · [Citation metadata](CITATION.cff) · [Data and sources](https://mycroftroark.github.io/global-liberty-index/#data)
 
-The master ZIP includes both workbooks, nine CSV exports, research documentation, change records and a standard-library Python verifier. Unpack into an empty directory and run `python verify.py` there. Use ISO3 to join tables, including XKX for Kosovo. Source years vary. The [license](LICENSE) covers OLEFI-original material only. See RIGHTS.md inside the archive for source credits and [NOTICE.txt](NOTICE.txt) for site assets.
+The master ZIP includes both workbooks, nine CSV exports, research documentation, change records and a standard-library Python verifier. Unpack into an empty directory and run `python verify.py` there. Use ISO3 to join tables, including XKX for Kosovo. Source years vary. The [license](LICENSE) covers Global Liberty Index-original material only. See RIGHTS.md inside the archive for source credits and [NOTICE.txt](NOTICE.txt) for site assets.
 
 ## Run the reader
 
@@ -36,6 +36,6 @@ Open http://127.0.0.1:8000/. The builder verifies the master, projects source re
 
 ## Maintain the series
 
-The only data source is the versioned OLEFI ZIP. For a new edition, replace that archive, mirror its CITATION.cff and LICENSE at the root, and update the edition references above. Build in a clean checkout. Check any source schema or weighting changes against build.py and model.js, update edition-specific expected counts in test.js and run both checks. Never edit generated data in `_site`. Only use a trusted edition because the build runs its verifier.
+The only data source is the versioned GLI ZIP. For a new edition, replace that archive, mirror its CITATION.cff and LICENSE at the root, and update the edition references above. Build in a clean checkout. Check any source schema or weighting changes against build.py and model.js, update edition-specific expected counts in test.js and run both checks. Never edit generated data in `_site`. Only use a trusted edition because the build runs its verifier.
 
 GitHub Actions builds and tests each push to main before deploying the static files to Pages. Preserve each formal edition with a version tag, its exact master archive and checksums. Record any archive identifier only after issuance.

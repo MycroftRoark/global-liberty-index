@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / '_site'
-MASTER, = ROOT.glob('OLEFI_*.zip')
+MASTER, = ROOT.glob('GLI_*.zip')
 OUT.mkdir(exist_ok=True)
 for asset in ('index.html','style.css','app.js','model.js','mark.svg','world.json','NOTICE.txt','sans.woff2','serif.woff2','italic.woff2'):
     if asset.endswith(('.html','.css','.js','.txt')):
@@ -39,14 +39,14 @@ def compile_edition(folder):
     import verify as v
     book, = folder.glob('*Global*.xlsx')
     year=book.stem.split('_')[-1]
-    edition=MASTER.stem.removeprefix('OLEFI_')
+    edition=MASTER.stem.removeprefix('GLI_')
     assert edition.startswith(year+'.')
     assert (folder/'CITATION.cff').read_bytes()==(ROOT/'CITATION.cff').read_bytes()
     assert (folder/'LICENSE').read_bytes()==(ROOT/'LICENSE').read_bytes()
     d=v.readbook(book,False)
     ix={s:{v.get(d,s,col,i):i for i in range(start,start+184)} for s,(col,start) in v.SPAN.items() if s in d}
     def read(name):
-        with (folder/f'OLEFI_{name}_{year}.csv').open(encoding='utf-8-sig',newline='') as f:
+        with (folder/f'GLI_{name}_{year}.csv').open(encoding='utf-8-sig',newline='') as f:
             for row in csv.DictReader(f):
                 yield {k:value(s) for k,s in row.items()}
     def cells(sheet,i,cols):
@@ -129,13 +129,13 @@ def compile_edition(folder):
          files=files,edition=edition,year=year,archive=MASTER.name,hash=hashlib.sha256(MASTER.read_bytes()).hexdigest(),
          youthRecords=sum(len(i['y']) for i in info.values())))
     # Expose a machine-readable dataset record without a second edition manifest.
-    url='https://mycroftroark.github.io/olefi/'
+    url='https://mycroftroark.github.io/global-liberty-index/'
     formats={'.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
              '.csv':'text/csv','.zip':'application/zip'}
     metadata={'@context':'https://schema.org','@type':'Dataset',
-              'name':'OLEFI Global Liberty Index and Youth Rights Index',
+              'name':'Global Liberty Index and Youth Rights Index',
               'version':edition,'url':url,
-              'creator':{'@type':'Organization','name':'OLEFI'},
+              'creator':{'@type':'Organization','name':'Global Liberty Index'},
               'description':'A libertarian measure of economic and personal freedom, youth rights and other liberties across 184 jurisdictions.',
               'keywords':['youth rights','individual liberty','economic freedom','freedom of expression'],
               'isAccessibleForFree':True,'distribution':[

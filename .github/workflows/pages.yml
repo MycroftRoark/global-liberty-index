@@ -1,4 +1,4 @@
-name: Verify OLEFI and deploy Pages
+name: Verify Global Liberty Index and deploy Pages
 on:
   push:
     branches: [main]

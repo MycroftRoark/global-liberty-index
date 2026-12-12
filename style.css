@@ -230,3 +230,5 @@ summary strong{margin-left:auto}
 #tip{max-width:92vw}
 #found .detail{overflow-wrap:anywhere}
 @media(max-width:720px){.hero h1 em:before{content:''}.primary{min-width:87px}#scenario .row{padding:6px 0}#scenario button{min-height:26px}}
+
+.brand{font-size:20px;line-height:1.01;letter-spacing:-.03em;white-space:nowrap}@media(max-width:720px){.brand{font-size:15px}.brand img{width:26px}#weights svg{display:none}header .row{gap:4px}#weights,#menu{padding:0 6px}}

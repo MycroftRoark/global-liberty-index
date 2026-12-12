@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-message: "Cite OLEFI 2026.1 and the tables used. CC BY 4.0 covers original OLEFI material only. See RIGHTS.md for third-party terms."
-title: "OLEFI Global Liberty Index and Youth Rights Index"
+message: "Cite Global Liberty Index 2026.1 and the tables used. CC BY 4.0 covers original Global Liberty Index material only. See RIGHTS.md for third-party terms."
+title: "Global Liberty Index and Youth Rights Index"
 type: dataset
 authors:
-  - name: "OLEFI"
+  - name: "Global Liberty Index"
 version: "2026.1"
 
 abstract: "A comparative dataset of economic, personal and other individual liberties across 184 countries and jurisdictions, with a standalone Youth Rights Index and an eight-indicator freedom of expression and information model."
@@ -13,5 +13,5 @@ keywords:
   - economic freedom
   - freedom of expression
   - comparative indices
-repository-code: "https://github.com/MycroftRoark/olefi"
-url: "https://mycroftroark.github.io/olefi/"
+repository-code: "https://github.com/MycroftRoark/global-liberty-index"
+url: "https://mycroftroark.github.io/global-liberty-index/"

@@ -46,7 +46,7 @@ function notify(t){
   clearTimeout(notify.timer)
   notify.timer=setTimeout(()=>$('#toast').textContent='',3000)
 }
-function title(s){document.title=s+' | OLEFI '+db.edition}
+function title(s){document.title=s+' | Global Liberty Index '+db.edition}
 function go(path){if(location.hash===href(path))render();else location.hash=href(path)}
 function render(){
   generation++
@@ -282,11 +282,11 @@ async function profile(c){
 
 function method(){
   title('Methodology')
-  const intro=heading('Methodology','Whose freedom counts?',`<p>Individual liberty means being free to act peacefully, use your own property and associate with others by choice. OLEFI applies that principle across borders and across ages.</p>`)
+  const intro=heading('Methodology','Whose freedom counts?',`<p>Individual liberty means being free to act peacefully, use your own property and associate with others by choice. The Global Liberty Index applies that principle across borders and across ages.</p>`)
   $('#main').innerHTML=intro+`<div class="wrap reading section"><aside><a href="#global">Global rankings ↗</a><a href="#youth">Youth rankings ↗</a><button data-act="weights">${icon('tune')} Adjust weights</button><a href="data/METHODOLOGY.md" download>Full methodology ↓</a></aside><div>
   <h2>What the index adds</h2>
   <p>Imagine a country where adults can sign a lease, take a job and open a bank account, but a younger person needs someone else’s signature for all three. An index that asks only about adults misses every one of those restrictions.</p>
-  <p>OLEFI builds on the Human Freedom Index, Economic Freedom of the World and the Index of Economic Freedom. It measures youth autonomy independently and includes it in the global score. It also examines conscription, firearm access, freedom to migrate and eight distinct restrictions on expression. Each test makes a particular choice visible.</p>
+  <p>The Global Liberty Index builds on the Human Freedom Index, Economic Freedom of the World and the Index of Economic Freedom. It measures youth autonomy independently and includes it in the global score. It also examines conscription, firearm access, freedom to migrate and eight distinct restrictions on expression. Each test makes a particular choice visible.</p>
   <h3>How the scores fit together</h3><p>At full coverage, economic freedom accounts for 45%, personal freedom for 35% and other liberties for 20%. Youth Rights makes up half of that last category, giving it 10% of the global score. Expand a group to inspect the published weights.</p>
   ${Object.entries(groups).map(([k,[name,ks,ws]])=>details(name,ks.map((x,i)=>`<div class="row weightrow"><a href="#${youthKeys.includes(k)?'youth':'global'}/${x}">${x==='home_alone_score'?'Independent supervision (two equal activities)':esc(label(x))}</a><b>${short(ws[i])}%</b></div>`).join(''))).join('')}
   <h3>Youth Rights</h3><p>The legal model covers 24 facets. It asks when young people can make a choice themselves, which conditions apply and what the law says where they live. A fixed age anchors a grade when available. Qualitative findings distinguish an independent right from a narrow exception, approval process or outright ban. Staying home alone and moving about during the day each count for half of one facet.</p>
@@ -304,11 +304,11 @@ function downloads(){
   $('#main').innerHTML=heading('Edition '+db.edition,'Data & citation','<p>Download the complete research edition or start with a single table. All files contain the published scores.</p>')+
   `<div class="wrap section data"><div><h2>Research files</h2>${link(db.archive,'Complete master archive')}
   ${Object.keys(db.files).filter(n=>n.endsWith('xlsx')).map(n=>link(n,n.includes('Global')?'Global Liberty workbook':'Youth Rights workbook')).join('')}
-  <h3>Country tables and evidence</h3>${Object.keys(db.files).filter(n=>n.startsWith('OLEFI')&&n.endsWith('csv')).map(n=>link(n,n.slice(6,-9).replaceAll('_',' '))).join('')}
+  <h3>Country tables and evidence</h3>${Object.keys(db.files).filter(n=>n.startsWith('GLI')&&n.endsWith('csv')).map(n=>link(n,n.slice(4,-9).replaceAll('_',' '))).join('')}
   <h3>Documentation and replication</h3>${Object.entries({'METHODOLOGY.md':'Full methodology','REPORT.md':'Edition report','DATA_DICTIONARY.md':'Data dictionary','CHANGES.csv':'Decision log','CHANGED_VALUES.csv':'Changes by value','RIGHTS.md':'Source credits','LICENSE':'License for original material','verify.py':'Numerical verifier','SHA256SUMS.txt':'File checksums'}).map(([n,t])=>link(n,t)).join('')}</div>
-  <div><h3>Cite this edition</h3><p id="citation">OLEFI (${db.year}). Global Liberty Index and Youth Rights Index (Version ${db.edition}) [Data set]. https://github.com/MycroftRoark/olefi</p><button class="dark" data-act="cite">Copy citation</button>${link('CITATION.cff','Citation metadata')}
+  <div><h3>Cite this edition</h3><p id="citation">Global Liberty Index (${db.year}). Global Liberty Index and Youth Rights Index (Version ${db.edition}) [Data set]. https://github.com/MycroftRoark/global-liberty-index</p><button class="dark" data-act="cite">Copy citation</button>${link('CITATION.cff','Citation metadata')}
   <h3>Verify the data</h3><p>Unzip the master. Run <code>python verify.py</code> inside the extracted directory using Python 3.10 or later. The verifier checks the files, scores, ranks, evidence joins and exports without a network connection.</p><div class="kicker">Master archive · SHA-256</div><code class="digest">${db.hash}</code>
-  <h3>Sources</h3><p>OLEFI draws on Fraser, Heritage, Cato, Free Existence, Pew, World Population Review, ILO, national legislation and other sources listed in the credits and workbooks. CC BY 4.0 covers OLEFI’s original material. Third-party material retains its own terms.</p><p><a href="https://github.com/MycroftRoark/olefi">Source code and edition history ↗</a></p></div></div>`
+  <h3>Sources</h3><p>The Global Liberty Index draws on Fraser, Heritage, Cato, Free Existence, Pew, World Population Review, ILO, national legislation and other sources listed in the credits and workbooks. CC BY 4.0 covers Global Liberty Index’s original material. Third-party material retains its own terms.</p><p><a href="https://github.com/MycroftRoark/global-liberty-index">Source code and edition history ↗</a></p></div></div>`
 }
 function dialog(t,content,cls=''){
   const d=$('#dialog');document.body.append($('#tip'));$('#tip').hidden=true
@@ -362,7 +362,7 @@ function saveCSV(){
   const lines=[['iso3','country','rank',...cols],...filtered.map(c=>[c.iso3,c.country,...['rank',...cols].map(x=>value(c,x))])]
   const blob=new Blob(['\ufeff'+lines.map(l=>l.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(blob);a.download=`OLEFI_${db.edition}_${custom&&mode!=='sensitivity'?'custom_':''}${cols[0]}_${mode}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
+  a.href=URL.createObjectURL(blob);a.download=`GLI_${db.edition}_${custom&&mode!=='sensitivity'?'custom_':''}${cols[0]}_${mode}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
 }
 async function copy(t){try{await navigator.clipboard.writeText(t);notify('Copied')}catch{dialog('Copy this text',`<textarea readonly>${esc(t)}</textarea>`);$('textarea').select()}}
 document.addEventListener('click',e=>{
@@ -431,5 +431,5 @@ Promise.all([get('index-data.json'),get('world.json')]).then(([data,map])=>{
   $('#weights').onclick=adjust
   window.addEventListener('hashchange',render)
   render()
-}).catch(e=>{console.error(e);$('#main').innerHTML='<div class="wrap section"><h2>Could not load the edition.</h2><p>Reload this page or <a href="https://github.com/MycroftRoark/olefi">download the master on GitHub</a>.</p></div>'})
+}).catch(e=>{console.error(e);$('#main').innerHTML='<div class="wrap section"><h2>Could not load the edition.</h2><p>Reload this page or <a href="https://github.com/MycroftRoark/global-liberty-index">download the master on GitHub</a>.</p></div>'})
 
