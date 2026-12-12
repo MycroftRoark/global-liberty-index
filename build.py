@@ -1,0 +1,137 @@
+"""Compile the verified edition to a self-contained Pages tree. Python 3.10+, standard library."""
+import csv
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / '_site'
+MASTER, = ROOT.glob('OLEFI_*.zip')
+OUT.mkdir(exist_ok=True)
+for asset in ('index.html','style.css','app.js','model.js','mark.svg','world.json','NOTICE.txt','sans.woff2','serif.woff2','italic.woff2'):
+    shutil.copyfile(ROOT/asset, OUT/asset)
+with ZipFile(ROOT/'flags.zip') as z:
+    z.extractall(OUT/'flags')
+shutil.copyfile(MASTER,OUT/MASTER.name)
+
+def dump(path,obj):
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':'),allow_nan=False),encoding='utf8')
+
+def value(s):
+    if s=='': return None
+    if re.fullmatch(r'-?\d+(\.\d+)?',s): return float(s) if '.' in s else int(s)
+    return s
+
+def compile_edition(folder):
+    subprocess.run([sys.executable,'-B',str(folder/'verify.py')],check=True)
+    sys.dont_write_bytecode=True
+    sys.path.insert(0,str(folder))
+    import verify as v
+    book, = folder.glob('*Global*.xlsx')
+    year=book.stem.split('_')[-1]
+    edition=MASTER.stem.removeprefix('OLEFI_')
+    assert edition.startswith(year+'.')
+    assert (folder/'CITATION.cff').read_bytes()==(ROOT/'CITATION.cff').read_bytes()
+    assert (folder/'LICENSE').read_bytes()==(ROOT/'LICENSE').read_bytes()
+    d=v.readbook(book,False)
+    ix={s:{v.get(d,s,col,i):i for i in range(start,start+184)} for s,(col,start) in v.SPAN.items() if s in d}
+    def read(name):
+        with (folder/f'OLEFI_{name}_{year}.csv').open(encoding='utf-8-sig',newline='') as f:
+            for row in csv.DictReader(f):
+                yield {k:value(s) for k,s in row.items()}
+    def cells(sheet,i,cols):
+        return [v.get(d,sheet,c,i) for c in cols]
+    def rows(sheet):
+        return sorted(int(k[1:]) for k in d[sheet] if re.fullmatch('A[0-9]+',k))
+    data={r['iso3']:r for r in read('Global_Liberty')}
+    assert len(data)==184
+    keys={}
+    for n in ('Youth_Rights','Youth_Core','Expression','Sensitivity'):
+        records=list(read(n))
+        assert len(records)==184 and {r['iso3'] for r in records}==set(data)
+        keys[n]=list(records[0])
+        for r in records:
+            c=data[r['iso3']]
+            for k in r.keys() & c.keys():
+                assert c[k]==r[k], (k,r['iso3'])
+            c.update(r)
+    legal=keys['Youth_Rights'][15:40]
+    expression=keys['Expression'][8:]
+    assert len(legal)==25 and len(expression)==8 and legal[-1]=='daytime_movement_score'
+    meta={}
+    info={}
+    for iso,c in data.items():
+        def by(sheet,cols):
+            return cells(sheet,ix[sheet][iso],cols)
+        c['region']=by('Economic','C')[0]
+        # Preserve full internal precision for the adjustable model.
+        c['rawEconomic']=by('Economic','DEFGHIJKLMNO')
+        c['rawPersonal']=by('Personal',['C','D','G','H','I','J','AG'])
+        c['rawLegal']=by('Youth Scores',[v.col(i) for i in [*range(3,25),27,28,29]])
+        c['rawCoverage']=[int(x is not None) for x in c['rawLegal'][:22]]+by('Youth Rights',['AW','AX','AY'])
+        c['rawImm']=by('Immigration','D')[0]
+        c['rawExpression']=by('Expression','JKLMNOPQ')
+        info[iso]=dict(y=[],a={},e={},l={},treaties=[],scenario={},main=by('Main','Q'),econ=by('Economic','ST'),
+                       personal=by('Personal',['W','AJ']),draft=by('Conscription','EFGHIJ'),
+                       gun=by('Firearms','CIKLNOP'),imm=by('Immigration','KLMPQRS'),
+                       core=by('Youth Rights',['AR','AU']),digital=by('Youth Digital Model','NOPQRS'))
+    for h in read('Homeschooling'):
+        info[h['iso3']]['home']=h
+    for i in rows('Youth Sources'):
+        if i<5: continue
+        iso=v.get(d,'Youth Sources','A',i)
+        assert iso in data,(iso,i)
+        info[iso]['y'].append([i,*cells('Youth Sources',i,'CDEFGHIJKLM')])
+    for i in rows('IM Treaty Rights'):
+        iso=v.get(d,'IM Treaty Rights','A',i)
+        if iso in data: info[iso]['treaties'].append(cells('IM Treaty Rights',i,'BCDE'))
+    for i in rows('Youth Scenarios'):
+        iso,_,code=v.get(d,'Youth Scenarios','A',i).partition('|')
+        if iso in data: info[iso]['scenario'][code]=cells('Youth Scenarios',i,'GH')
+    for a in read('Expression_Assessments'):
+        c=data[a['iso3']]
+        rec=info[a['iso3']]['a']
+        k=expression[len(rec)]
+        assert a['score']==c[k]
+        a['finding'],a['reason']=cells('Expression Assessments',a['assessment_row'],'KL')
+        rec[k]=a
+        meta[k]=[a['indicator'],a['weight']*100]
+    for e in read('Expression_Evidence'):
+        e['test'],e['finding']=cells('Expression Evidence',e['evidence_row'],'EJ')
+        info[e['iso3']]['e'][e['evidence_id']]=e
+    for r in read('Youth_Legal'):
+        c=data[r['iso3']]
+        rec=info[r['iso3']]['l']
+        j=len(rec)
+        k=legal[j]
+        assert r['score']==c[k] and abs((c['rawCoverage'][j] or 0)-r['coverage'])<1e-8
+        if r['source_sheet']=='Attendance and Care':
+            r['scope']=cells('Attendance and Care',r['source_row'],'HIJO' if j==24 else 'GIJN')
+        rec[k]=r
+        code,weight=cells('Settings',93+min(j,23),'AC')
+        assert code==r['facet_code']
+        meta[k]=[r['activity'],weight/(2 if j>=23 else 1),v.get(d,'Youth Method','D',22+min(j,23))]
+    for iso,rec in info.items():
+        assert len(rec['a'])==8 and len(rec['l'])==25
+        dump(OUT/'records'/f'{iso}.json',rec)
+    files={p.name:p.stat().st_size for p in sorted(folder.iterdir()) if p.is_file()}
+    dump(OUT/'index-data.json',dict(countries=list(data.values()),meta=meta,legal=legal,expression=expression,
+         files=files,edition=edition,year=year,archive=MASTER.name,hash=hashlib.sha256(MASTER.read_bytes()).hexdigest(),
+         youthRecords=sum(len(i['y']) for i in info.values())))
+    for name in files:
+        shutil.copyfile(folder/name,OUT/'data'/name)
+    print('Built',edition,len(data),'profiles and',sum(len(i['y']) for i in info.values()),'youth source records')
+
+(OUT/'data').mkdir(exist_ok=True)
+with TemporaryDirectory() as tmp:
+    with ZipFile(MASTER) as z:
+        assert all(Path(n).name==n for n in z.namelist())
+        z.extractall(tmp)
+    compile_edition(Path(tmp))

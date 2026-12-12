@@ -1,0 +1,64 @@
+
+
+'use strict'
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const crypto=require('node:crypto')
+const {setup,recalc,rank}=require('./_site/model.js')
+const db=require('./_site/index-data.json')
+const [map]=require('./_site/world.json')
+const {weights,groups}=setup(db)
+const rows=db.countries
+assert.equal(rows.length,184)
+assert.equal(new Set(rows.map(c=>c.iso3)).size,184)
+const digest=name=>crypto.createHash('sha256').update(fs.readFileSync(name)).digest('hex')
+assert.equal(digest('_site/'+db.archive),db.hash)
+for(const line of fs.readFileSync('_site/data/SHA256SUMS.txt','utf8').trim().split(/\r?\n/)){
+  const [expected,name]=line.split('  ')
+  assert.equal(digest('_site/data/'+name),expected,name)
+}
+const calculated=rows.map(c=>recalc(c,weights))
+let sources=0,ids=0,observed=0
+for(const [i,c] of rows.entries()){
+  const r=calculated[i]
+  for(const k of Object.keys(groups))assert.equal(r[k],c[k],c.iso3+' '+k)
+  for(const k of ['weighted_legal_coverage','expression_weighted_coverage','economic_weight_covered','personal_weight_covered','other_weight_covered'])
+    assert(Math.abs(c[k]-r[k])<1e-9, c.iso3+' '+k)
+  assert.equal(r.activeCount,c.legal_facets_scored)
+  assert(map[c.iso3] && fs.existsSync('_site/flags/'+c.iso3+'.svg'))
+  const q=require('./_site/records/'+c.iso3+'.json')
+  sources+=q.y.length
+  ids+=Object.keys(q.e).length
+  for(const k of db.legal)assert.equal(q.l[k].score,c[k])
+  for(const k of db.expression){
+    const a=q.a[k]
+    assert.equal(a.score,c[k])
+    if(a.score!==null){
+      observed++
+      for(const id of a.evidence_ids.split('|'))assert.equal(q.e[id.trim()].iso3,c.iso3)
+    }
+  }
+}
+assert.deepEqual([sources,ids,observed],[8916,1662,1279])
+for(const key of ['global','economic','personal','other','youth','core','expression','immigration']){
+  assert.deepEqual(rank(calculated,key+'_score'),rows.map(c=>c[key+'_rank']),key)
+}
+for(const [key,alt] of [['global_score','global_equal_categories'],['expression_score','expression_equal_weights'],['youth_score','youth_equal_blend']]){
+  const w=structuredClone(weights)
+  w[key].fill(1)
+  const changed=rows.map(c=>recalc(c,w))
+  assert.deepEqual(changed.map(c=>c[key]),rows.map(c=>c[alt]))
+  assert.deepEqual(rank(changed,key),rows.map(c=>c[alt+'_rank']))
+}
+const threshold=structuredClone(weights)
+threshold.minimum=24
+for(const c of rows.filter(c=>c.legal_facets_scored<24))assert.equal(recalc(c,threshold).youth_score,c.core_score)
+const extreme=structuredClone(weights)
+extreme.legal_score.fill(0)
+extreme.legal_score[23]=1
+extreme.minimum=2
+for(const c of rows)assert.equal(recalc(c,extreme).youth_score,c.core_score)
+assert.deepEqual(rank([0,null,2,2,1].map(x=>({x})),'x'),[4,null,1,1,3])
+assert.equal(rows.filter(c=>c.immigration_score===null).length,20)
+console.log('PASS: 184 profiles, 10 score groups, 8 rank series, 3 alternative models, coverage, cutoffs, ties, source joins, geography and downloads.')
+
