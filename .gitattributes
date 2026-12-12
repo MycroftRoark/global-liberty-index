@@ -1,0 +1,5 @@
+# Keep citation and license files byte-identical to the verified master on Windows.
+CITATION.cff text eol=lf
+LICENSE text eol=lf
+*.zip binary
+*.woff2 binary
