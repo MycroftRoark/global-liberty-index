@@ -46,6 +46,9 @@ function recalc(row,w){
   c.economic_weight_covered=group('economic_score',c.rawEconomic)
   if(valid(c.economic_score))c.economic_score=round(c.economic_score/10)
   c.expression_weighted_coverage=group('expression_score',c.rawExpression)
+  const used=sum(w.expression_score.map((v,i)=>v*(c.rawExpression[i]??0)))/sum(w.expression_score)
+  c.missingness_lower=round(used)
+  c.missingness_upper=round(used+10*(1-c.expression_weighted_coverage))
   const p=c.rawPersonal.slice()
   p[5]=c.expression_score
   c.personal_weight_covered=group('personal_score',p)
@@ -56,8 +59,8 @@ function recalc(row,w){
   const lw=[...a.slice(0,-1),a[23]/2,a[23]/2]
   c.activeCount=a.filter((x,i)=>x>0&&(valid(c.rawLegal[i])||(i===23&&valid(c.rawLegal[24])))).length
   const [legal,coverage]=mean(c.rawLegal,lw,c.rawCoverage)
-  c.weighted_legal_coverage=coverage
-  c.legal_score=c.activeCount>=w.minimum?round(legal):null
+  c.weighted_legal_coverage=c.activeCount>=w.minimum?coverage:0
+  c.legal_score=c.weighted_legal_coverage>0&&w.youth_score[0]>0?round(legal):null
   c.youth_score=!valid(c.core_score)?null:!valid(c.legal_score)?c.core_score:round(mean([legal,c.core_score],w.youth_score)[0])
   c.other_weight_covered=group('other_score',[c.firearms_score,c.rawImm,c.youth_score])
   c.globalCoverage=group('global_score',[c.economic_score,c.personal_score,c.other_score])

@@ -15,7 +15,10 @@ OUT = ROOT / '_site'
 MASTER, = ROOT.glob('OLEFI_*.zip')
 OUT.mkdir(exist_ok=True)
 for asset in ('index.html','style.css','app.js','model.js','mark.svg','world.json','NOTICE.txt','sans.woff2','serif.woff2','italic.woff2'):
-    shutil.copyfile(ROOT/asset, OUT/asset)
+    if asset.endswith(('.html','.css','.js','.txt')):
+        (OUT/asset).write_text((ROOT/asset).read_text(encoding='utf8'),encoding='utf8',newline='\n')
+    else:
+        shutil.copyfile(ROOT/asset, OUT/asset)
 with ZipFile(ROOT/'flags.zip') as z:
     z.extractall(OUT/'flags')
 shutil.copyfile(MASTER,OUT/MASTER.name)
@@ -125,8 +128,24 @@ def compile_edition(folder):
     dump(OUT/'index-data.json',dict(countries=list(data.values()),meta=meta,legal=legal,expression=expression,
          files=files,edition=edition,year=year,archive=MASTER.name,hash=hashlib.sha256(MASTER.read_bytes()).hexdigest(),
          youthRecords=sum(len(i['y']) for i in info.values())))
-    for name in files:
-        shutil.copyfile(folder/name,OUT/'data'/name)
+    # Expose a machine-readable dataset record without a second edition manifest.
+    url='https://mycroftroark.github.io/olefi/'
+    formats={'.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+             '.csv':'text/csv','.zip':'application/zip'}
+    metadata={'@context':'https://schema.org','@type':'Dataset',
+              'name':'OLEFI Global Liberty Index and Youth Rights Index',
+              'version':edition,'url':url,
+              'creator':{'@type':'Organization','name':'OLEFI'},
+              'description':'A libertarian measure of economic and personal freedom, youth rights and other liberties across 184 jurisdictions.',
+              'keywords':['youth rights','individual liberty','economic freedom','freedom of expression'],
+              'isAccessibleForFree':True,'distribution':[
+                  {'@type':'DataDownload','name':name,'encodingFormat':formats[Path(name).suffix],
+                   'contentUrl':url+('' if name==MASTER.name else 'data/')+name}
+                  for name in [MASTER.name,*files] if Path(name).suffix in formats]}
+    page=OUT/'index.html'
+    tag='<script type="application/ld+json">'+json.dumps(metadata).replace('<',r'\u003c')+'</script>'
+    page.write_text(page.read_text(encoding='utf8').replace('</head>',tag+'</head>'),encoding='utf8',newline='\n')
+    for name in files:        shutil.copyfile(folder/name,OUT/'data'/name)
     print('Built',edition,len(data),'profiles and',sum(len(i['y']) for i in info.values()),'youth source records')
 
 (OUT/'data').mkdir(exist_ok=True)

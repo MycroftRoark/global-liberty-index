@@ -52,7 +52,22 @@ for(const [key,alt] of [['global_score','global_equal_categories'],['expression_
 }
 const threshold=structuredClone(weights)
 threshold.minimum=24
-for(const c of rows.filter(c=>c.legal_facets_scored<24))assert.equal(recalc(c,threshold).youth_score,c.core_score)
+for(const c of rows.filter(c=>c.legal_facets_scored<24)){
+  const r=recalc(c,threshold)
+  assert.equal(r.youth_score,c.core_score)
+  assert.equal(r.weighted_legal_coverage,0)
+  assert.equal(r.legal_score,null)
+}
+for(const c of rows){
+  const r=recalc(c,{...weights,youth_score:[0,100]})
+  assert.equal(r.legal_score,null)
+  assert.equal(r.youth_score,c.core_score)
+  assert.equal(r.missingness_lower,c.missingness_lower)
+  assert.equal(r.missingness_upper,c.missingness_upper)
+  const x=recalc(c,{...weights,expression_score:[1,0,0,0,0,0,0,0]})
+  assert.equal(x.missingness_lower,c.government_criticism)
+  assert.equal(x.missingness_upper,c.government_criticism)
+}
 const extreme=structuredClone(weights)
 extreme.legal_score.fill(0)
 extreme.legal_score[23]=1
