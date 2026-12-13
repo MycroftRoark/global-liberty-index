@@ -150,6 +150,17 @@ def compile_edition(folder):
             (OUT/'figures').mkdir(exist_ok=True)
             shutil.copyfile(figure,OUT/'figures'/figure.name)
             graphics[slug]='figures/'+figure.name
+    # Keep the signed-off ZIP intact. The reader presents the current data only.
+    for name in ('REPORT.md','CHANGES.csv','CHANGED_VALUES.csv','README.md','verify.py'):
+        (folder/name).unlink(missing_ok=True)
+        (OUT/'data'/name).unlink(missing_ok=True)
+    method=folder/'METHODOLOGY.md'
+    body=method.read_text(encoding='utf8').split('The 2026.2 changes')[0]
+    body=body.replace('Publication update, 13 December 2026','Scoring narrow legal provisions').replace('The 2026.2 legal observations use existing scoring precedents. ','').replace(', following the Micronesia entries for service agreements and earnings in 2026.1','')
+    method.write_text(''.join(line for line in body.splitlines(True) if '--baseline' not in line).rstrip()+'\n',encoding='utf8')
+    sums=folder/'SHA256SUMS.txt'
+    sums.write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n'
+                            for p in sorted(folder.iterdir()) if p.is_file() and p!=sums),encoding='utf8')
     files={p.name:p.stat().st_size for p in sorted(folder.iterdir()) if p.is_file()}
     # Transmit field names once. Rehydrate before scoring, with no precision change.
     fields=list(next(iter(data.values())))

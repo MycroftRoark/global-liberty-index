@@ -2,7 +2,7 @@
 
 [![DOI 10.5281/zenodo.25167710](https://zenodo.org/badge/DOI/10.5281/zenodo.25167710.svg)](https://doi.org/10.5281/zenodo.25167710)
 
-**Edition 2026.2 · 13 December 2026** · [17 evidence decisions](https://mycroftroark.github.io/global-liberty-index/data/CHANGES.csv) · [2026.1 archive on Zenodo](https://doi.org/10.5281/zenodo.25142918)
+**2026 edition · 184 jurisdictions**
 
 [Global rankings](https://mycroftroark.github.io/global-liberty-index/) · [Youth rankings](https://youth-rights-index.jmshp.chatgpt.site/) · [Standalone youth dataset](https://doi.org/10.5281/zenodo.25167772) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Methodology](https://mycroftroark.github.io/global-liberty-index/#method) · [Download 2026.2](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2.zip)
 
@@ -39,9 +39,9 @@ Open a country to inspect its evidence. Coverage shows how much weight has data.
 
 Global Liberty Index (2026). *Global Liberty Index and Youth Rights Index 2026* (Version 2026.2) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25167710
 
-[Methodology](https://mycroftroark.github.io/global-liberty-index/data/METHODOLOGY.md) · [Data dictionary](https://mycroftroark.github.io/global-liberty-index/data/DATA_DICTIONARY.md) · [Edition report](https://mycroftroark.github.io/global-liberty-index/data/REPORT.md) · [Citation metadata](CITATION.cff) · [Data and sources](https://mycroftroark.github.io/global-liberty-index/#data)
+[Methodology](https://mycroftroark.github.io/global-liberty-index/data/METHODOLOGY.md) · [Data dictionary](https://mycroftroark.github.io/global-liberty-index/data/DATA_DICTIONARY.md) · [Citation metadata](CITATION.cff) · [Data and sources](https://mycroftroark.github.io/global-liberty-index/#data)
 
-The master ZIP includes both workbooks, nine CSV exports, research documentation, change records and a standard-library Python verifier. Unpack into an empty directory and run `python verify.py` there. Use ISO3 to join tables, including XKX for Kosovo. Source years vary. The [license](LICENSE) covers original GLI material only. See RIGHTS.md inside the archive for source credits and [NOTICE.txt](NOTICE.txt) for site assets.
+The master ZIP includes both workbooks, nine CSV exports, research documentation and a standard-library Python verifier. Unpack into an empty directory and run `python verify.py` there. Use ISO3 to join tables, including XKX for Kosovo. Source years vary. The [license](LICENSE) covers original GLI material only. See RIGHTS.md inside the archive for source credits and [NOTICE.txt](NOTICE.txt) for site assets.
 
 ## Run the reader
 
@@ -53,15 +53,6 @@ node test.js
 python -m http.server 8000 --directory _site --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000/. The builder verifies the master, projects source records into one file per jurisdiction and copies downloads byte for byte. The browser fetches evidence only when a country opens. The tests compare all default scores and ranks and three alternative models to the supplied results. The map uses simplified Natural Earth 1:50m boundaries in Equal Earth projection. Flags and fonts are self-hosted.
+Open http://127.0.0.1:8000/. The builder verifies the master, projects source records into one file per jurisdiction and copies the data files byte for byte. The browser fetches evidence only when a country opens. The tests compare all default scores and ranks and three alternative models to the supplied results. The map uses simplified Natural Earth 1:50m boundaries in Equal Earth projection. Flags and fonts are self-hosted.
 
 To reproduce the nine CSV tables, unzip the master and run `python verify.py --export ../gli-results` inside the extracted folder. Use an empty output directory.
-
-## Maintain the series
-
-The build verifies GLI_2026.1.zip by SHA-256 and runs update.py with evidence.py and YRI_Evidence.csv to produce GLI_2026.2.zip. The new archive includes the decision log and changes by value. To compare the editions, run `python verify.py --baseline ../GLI_2026.1.zip` inside the extracted 2026.2 folder beside the original archive. After publication, append doi and date-released to the root CITATION.cff and update the DOI badge. The builder checks these additions separately from the archived citation. Build in a clean checkout. Check any source schema or weighting changes against build.py and model.js, update edition-specific expected counts in test.js and run both checks. Never edit generated data in `_site`. Only use a trusted edition because the build runs its verifier.
-
-To regenerate the optional share graphics, run `python figures.py` after building. It uses Pillow and Georgia and Arial font files in the directory specified by `GLI_FONTS` (default `C:/Windows/Fonts`). Update the graphics linked here for each edition. The site skips missing graphics.
-
-GitHub Actions builds and tests each push to main before deploying the static files to Pages. Preserve each formal edition with a version tag, its exact master archive and checksums. Record any archive identifier only after issuance.
-
