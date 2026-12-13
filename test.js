@@ -27,6 +27,16 @@ for(const [i,c] of rows.entries()){
   assert.equal(r.activeCount,c.legal_facets_scored)
   assert(map[c.iso3] && fs.existsSync('_site/flags/'+c.iso3+'.svg'))
   const q=require('./_site/records/'+c.iso3+'.json')
+  assert.equal(q.origins.length,12)
+  assert.equal(q.origins.filter(s=>s==='Fraser').length,c.efw_fields_used)
+  assert.equal(q.origins.filter(s=>s==='Fallback').length,c.fallback_fields_used)
+  q.origins.forEach((s,j)=>assert.equal(s===null,c.rawEconomic[j]===null))
+  const [civil,criminal,vd,moveA,moveB,...association]=q.personalInputs
+  const mean=xs=>{const a=xs.filter(Number.isFinite);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
+  const near=(a,b,tol=.000501)=>assert(a===b||(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<tol),c.iso3)
+  near(c.rule_of_law,[civil,criminal,vd].every(Number.isFinite)?.7*(.4*civil+.6*criminal)+.3*vd:vd)
+  near(c.movement,mean([moveA,moveB]),1e-9)
+  near(c.association_civil_society,mean(association))
   sources+=q.y.length
   ids+=Object.keys(q.e).length
   for(const k of db.legal)assert.equal(q.l[k].score,c[k])
@@ -75,5 +85,5 @@ extreme.minimum=2
 for(const c of rows)assert.equal(recalc(c,extreme).youth_score,c.core_score)
 assert.deepEqual(rank([0,null,2,2,1].map(x=>({x})),'x'),[4,null,1,1,3])
 assert.equal(rows.filter(c=>c.immigration_score===null).length,20)
-console.log('PASS: 184 profiles, 10 score groups, 8 rank series, 3 alternative models, coverage, cutoffs, ties, source joins, geography and downloads.')
+console.log('PASS: 184 profiles, 10 score groups, 8 rank series, 3 alternative models, coverage, cutoffs, ties, source joins, economic provenance, Personal inputs, geography and downloads.')
 

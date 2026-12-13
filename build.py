@@ -70,6 +70,7 @@ def compile_edition(folder):
     assert len(legal)==25 and len(expression)==8 and legal[-1]=='daytime_movement_score'
     meta={}
     info={}
+    efw={v.get(d,'EFW_2023','A',r):r for r in range(2,167)}
     for iso,c in data.items():
         def by(sheet,cols):
             return cells(sheet,ix[sheet][iso],cols)
@@ -81,7 +82,15 @@ def compile_edition(folder):
         c['rawCoverage']=[int(x is not None) for x in c['rawLegal'][:22]]+by('Youth Rights',['AW','AX','AY'])
         c['rawImm']=by('Immigration','D')[0]
         c['rawExpression']=by('Expression','JKLMNOPQ')
-        info[iso]=dict(y=[],a={},e={},l={},treaties=[],scenario={},main=by('Main','Q'),econ=by('Economic','ST'),
+        # Expose the workbook's source choices without assigning names to unknown fallbacks.
+        fraser=cells('EFW_2023',efw[iso],'DEFGHIJKLM') if iso in efw else [None]*10
+        origins=['Heritage' if v.num(x) else None for x in c['rawEconomic'][:2]]
+        origins.extend('Fraser' if v.num(f) else 'Fallback' if v.num(x) else None
+                       for f,x in zip(fraser,c['rawEconomic'][2:]))
+        assert origins.count('Fraser')==c['efw_fields_used']
+        assert origins.count('Fallback')==c['fallback_fields_used']
+        info[iso]=dict(origins=origins,personalInputs=by('Personal','AB AC AD E F X Y Z'.split()),
+                       personalRow=ix['Personal'][iso],economicRow=ix['Economic'][iso],y=[],a={},e={},l={},treaties=[],scenario={},main=by('Main','Q'),econ=by('Economic','ST'),
                        personal=by('Personal',['W','AJ']),draft=by('Conscription','EFGHIJ'),
                        gun=by('Firearms','CIKLNOP'),imm=by('Immigration','KLMPQRS'),
                        core=by('Youth Rights',['AR','AU']),digital=by('Youth Digital Model','NOPQRS'))
@@ -136,8 +145,8 @@ def compile_edition(folder):
               'name':'Global Liberty Index and Youth Rights Index',
               'version':edition,'url':url,
               'creator':{'@type':'Organization','name':'Global Liberty Index'},
-              'description':'A libertarian measure of economic and personal freedom, youth rights and other liberties across 184 jurisdictions.',
-              'keywords':['youth rights','individual liberty','economic freedom','freedom of expression'],
+              'description':'A libertarian measure of individual liberty, covering property, exchange, expression, migration, firearms, conscription and youth rights across 184 jurisdictions.',
+              'keywords':['individual liberty','economic freedom','freedom of expression','immigration','firearms','conscription','youth rights'],
               'isAccessibleForFree':True,'distribution':[
                   {'@type':'DataDownload','name':name,'encodingFormat':formats[Path(name).suffix],
                    'contentUrl':url+('' if name==MASTER.name else 'data/')+name}
@@ -145,11 +154,14 @@ def compile_edition(folder):
     page=OUT/'index.html'
     tag='<script type="application/ld+json">'+json.dumps(metadata).replace('<',r'\u003c')+'</script>'
     html=page.read_text(encoding='utf8').replace('</head>',tag+'</head>')
+    # Key evidence requests to the data schema as well as the edition.
+    html=html.replace('<html lang="en">','<html lang="en" data-rev="'+hashlib.sha256((ROOT/'build.py').read_bytes()+MASTER.read_bytes()).hexdigest()[:12]+'">')
     for asset in ('model.js','app.js','style.css'):
         fingerprint=hashlib.sha256((OUT/asset).read_bytes()).hexdigest()[:12]
         html=html.replace('"'+asset+'"','"'+asset+'?v='+fingerprint+'"')
     page.write_text(html,encoding='utf8',newline='\n')
-    for name in files:        shutil.copyfile(folder/name,OUT/'data'/name)
+    for name in files:
+        shutil.copyfile(folder/name,OUT/'data'/name)
     print('Built',edition,len(data),'profiles and',sum(len(i['y']) for i in info.values()),'youth source records')
 
 (OUT/'data').mkdir(exist_ok=True)

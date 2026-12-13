@@ -1,16 +1,30 @@
-# Global Liberty Index & Youth Rights Index
+# Global Liberty Index
 
-[Explore Global Liberty](https://mycroftroark.github.io/global-liberty-index/) · [Explore Youth Rights](https://mycroftroark.github.io/global-liberty-index/#youth) · [Compare jurisdictions](https://mycroftroark.github.io/global-liberty-index/#compare/IRL,TON) · [Download edition 2026.1](GLI_2026.1.zip)
+[Explore the rankings](https://mycroftroark.github.io/global-liberty-index/) · [What the index adds](https://mycroftroark.github.io/global-liberty-index/#method) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Download edition 2026.1](GLI_2026.1.zip)
 
-**How much freedom does a person actually have?** The Global Liberty Index measures the freedom to act peacefully, exercise control over one's body and property, and associate voluntarily in 184 jurisdictions. Its libertarian standard applies to young people as well as adults.
+**How much control do people have over their own lives, labour and property?** The Global Liberty Index (GLI) compares 184 jurisdictions using a libertarian standard of negative liberty. It asks how far people can act peacefully and deal with one another by mutual consent.
 
-Economic freedom alone cannot tell us whether someone can leave home, work independently, criticize the government, move across a border or refuse compulsory service. The Global Liberty Index extends the comparative work of Fraser, Heritage and Cato with independent legal assessments and makes those choices visible down to the individual indicator.
+The project has two aims. The first is to cover restrictions that broad economic and institutional measures can miss. The second is to make the evidence behind the scores more direct and easier to check. The GLI builds on Cato and Fraser’s *Human Freedom Index*, Fraser’s *Economic Freedom of the World* and Heritage’s *Index of Economic Freedom*.
 
-## Two indices, one edition
+## What does the GLI measure separately?
 
-- **Global Liberty** weights economic freedom at 45%, personal freedom at 35% and other liberties at 20%. Youth Rights contributes 10% of the whole where all components are observed.
-- **Youth Rights** combines 24 legal facets with eight core inputs, weighted 70/30. The same model appears in both workbooks.
-- **Freedom of expression and information** breaks the question into eight tests. Follow the evidence from a score through the assessment to its sources.
+| Freedom | Question | Share of the global score at full coverage |
+| --- | --- | ---: |
+| [Immigration and travel](https://mycroftroark.github.io/global-liberty-index/#global/immigration_score) | Can someone enter, accept a job and settle in another country? | 5% |
+| [Firearm ownership](https://mycroftroark.github.io/global-liberty-index/#global/firearms_score) | How restrictive are ownership and carry laws, and how widespread is civilian ownership? | 5% |
+| [Conscription](https://mycroftroark.github.io/global-liberty-index/#global/conscription_score) | Can the state compel service, and how regularly does it do so? | 3.5% directly through Personal |
+| [Youth Rights Index](https://mycroftroark.github.io/global-liberty-index/#youth) | When can young people work, control earnings, travel or live independently? | 10% |
+
+These shares sit **inside** the three main categories. Economic accounts for 45%, Personal for 35% and Other for 20%. Fraser also includes conscription within its labour series. The standalone Youth Rights Index uses the same 70% legal and 30% core model as the GLI.
+
+## How does the measurement differ?
+
+- **Speech and information.** The GLI replaces the inherited media and expression composite with eight tests grounded in law and documented practice. General speech and publication are distinct. For example, Germany scores [3.000 on general peaceful expression](https://mycroftroark.github.io/global-liberty-index/#country/DEU/global/general_peaceful_expression) and [8.000 on publication and media](https://mycroftroark.github.io/global-liberty-index/#country/DEU/global/publication_media). Each link opens the underlying assessment.
+- **Individual freedom and political institutions.** The GLI assigns no general points for democracy, free elections, cultural approval or equality of outcomes. The association score uses assembly, civil society entry and exit, and repression. It omits the HFI party component. The GLI also rebuilds rule of law and aggregates two movement series. Some inherited inputs still use expert assessments.
+- **Equal treatment and coercion.** A universal prohibition can be perfectly equal. The GLI omits the HFI Relationships category, including its same-sex relationship, divorce and inheritance measures, and uses Fraser components without the gender adjustment. This choice leaves some genuine restrictions on private conduct outside the measured set.
+- **Economic freedom.** Heritage’s tax and spending measures carry 15% and 23% of Economic. The other ten measures favour selected Fraser inputs. The property score uses Fraser 2C where available, with no independent reward for stricter intellectual property laws. [Inspect the sources for Singapore](https://mycroftroark.github.io/global-liberty-index/#country/SGP/global/economic_score).
+
+[Source editions and methodology](https://mycroftroark.github.io/global-liberty-index/#method/sources) · [Detailed economic comparison](https://mycroftroark.github.io/global-liberty-index/#method/economy)
 
 Open a country to inspect the evidence. Switch the table to Coverage or Sensitivity to examine missing observations. An observed zero stays in the model. Missing values have no weight. Custom scenarios are shareable via the URL and never overwrite published results.
 
@@ -20,7 +34,7 @@ Global Liberty Index (2026). *Global Liberty Index and Youth Rights Index* (Vers
 
 [Methodology](https://mycroftroark.github.io/global-liberty-index/data/METHODOLOGY.md) · [Data dictionary](https://mycroftroark.github.io/global-liberty-index/data/DATA_DICTIONARY.md) · [Edition report](https://mycroftroark.github.io/global-liberty-index/data/REPORT.md) · [Citation metadata](CITATION.cff) · [Data and sources](https://mycroftroark.github.io/global-liberty-index/#data)
 
-The master ZIP includes both workbooks, nine CSV exports, research documentation, change records and a standard-library Python verifier. Unpack into an empty directory and run `python verify.py` there. Use ISO3 to join tables, including XKX for Kosovo. Source years vary. The [license](LICENSE) covers Global Liberty Index-original material only. See RIGHTS.md inside the archive for source credits and [NOTICE.txt](NOTICE.txt) for site assets.
+The master ZIP includes both workbooks, nine CSV exports, research documentation, change records and a standard-library Python verifier. Unpack into an empty directory and run `python verify.py` there. Use ISO3 to join tables, including XKX for Kosovo. Source years vary. The [license](LICENSE) covers original GLI material only. See RIGHTS.md inside the archive for source credits and [NOTICE.txt](NOTICE.txt) for site assets.
 
 ## Run the reader
 
