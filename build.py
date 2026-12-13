@@ -161,8 +161,11 @@ def compile_edition(folder):
                   {'@type':'DataDownload','name':name,'encodingFormat':formats[Path(name).suffix],
                    'contentUrl':url+('' if name==MASTER.name else 'data/')+name}
                   for name in [MASTER.name,*files] if Path(name).suffix in formats]}
+    doi={'2026.1':'10.5281/zenodo.25142918'}.get(edition)
+    if doi: metadata['identifier']='https://doi.org/'+doi
     page=OUT/'index.html'
     tag='<script type="application/ld+json">'+json.dumps(metadata).replace('<',r'\u003c')+'</script>'
+    if doi: tag+=f'<meta name="citation_doi" content="{doi}">'
     if 'global' in graphics:
         tag+=f'<meta property="og:image" content="{url}{graphics["global"]}"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="840"><meta property="og:image:alt" content="Global Liberty Index {edition} world map and five highest scores"><meta name="twitter:card" content="summary_large_image">'
     html=page.read_text(encoding='utf8').replace('</head>',tag+'</head>')

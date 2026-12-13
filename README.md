@@ -13,7 +13,7 @@
 | [Conscription](https://mycroftroark.github.io/global-liberty-index/#global/conscription_score) | Can the state compel service, and how regularly does it do so? | 3.5% directly through Personal |
 | [Youth Rights Index](https://mycroftroark.github.io/global-liberty-index/#youth) | When can young people work, control earnings, travel or live independently? | 10% |
 
-The GLI weights Economic at 45%, Personal at 35% and Other liberties at 20%. Conscription also appears in Fraser’s labour series. The standalone [Youth Rights Index](https://mycroftroark.github.io/global-liberty-index/#youth) uses the same 70% legal and 30% core model as the GLI.
+The GLI weights Economic at 45%, Personal at 35% and Other liberties at 20%. Conscription also appears in Fraser’s labour series. The [Youth Rights Index](https://mycroftroark.github.io/global-liberty-index/#youth) is the first global ranking devoted to young people’s legal autonomy across 24 areas of life. Its standalone score also enters the GLI.
 
 [Global map (PNG)](figures/global-2026.1.png) · [Youth map (PNG)](figures/youth-2026.1.png)
 
@@ -33,7 +33,7 @@ Open a country to inspect its evidence. Coverage shows how much weight has data.
 
 ## Data and citation
 
-Global Liberty Index (2026). *Global Liberty Index and Youth Rights Index* (Version 2026.1) [Data set]. https://github.com/MycroftRoark/global-liberty-index
+Global Liberty Index (2026). *Global Liberty Index and Youth Rights Index 2026 — Individual Freedom in 184 Jurisdictions* (Version 2026.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25142918
 
 [Methodology](https://mycroftroark.github.io/global-liberty-index/data/METHODOLOGY.md) · [Data dictionary](https://mycroftroark.github.io/global-liberty-index/data/DATA_DICTIONARY.md) · [Edition report](https://mycroftroark.github.io/global-liberty-index/data/REPORT.md) · [Citation metadata](CITATION.cff) · [Data and sources](https://mycroftroark.github.io/global-liberty-index/#data)
 
@@ -53,7 +53,7 @@ Open http://127.0.0.1:8000/. The builder verifies the master, projects source re
 
 ## Maintain the series
 
-The only scoring source is the versioned GLI ZIP. For a new edition, replace that archive, mirror its CITATION.cff and LICENSE at the root, and update the edition references above. Build in a clean checkout. Check any source schema or weighting changes against build.py and model.js, update edition-specific expected counts in test.js and run both checks. Never edit generated data in `_site`. Only use a trusted edition because the build runs its verifier.
+The only scoring source is the versioned GLI ZIP. For a new edition, replace that archive, mirror its CITATION.cff and LICENSE at the root, and update the edition references above. Add the new edition DOI to the mapping in build.py once published. Build in a clean checkout. Check any source schema or weighting changes against build.py and model.js, update edition-specific expected counts in test.js and run both checks. Never edit generated data in `_site`. Only use a trusted edition because the build runs its verifier.
 
 To regenerate the optional share graphics, run `python figures.py` after building. It uses Pillow and Georgia and Arial font files in the directory specified by `GLI_FONTS` (default `C:/Windows/Fonts`). Update the graphics linked here for each edition. The site skips missing graphics.
 

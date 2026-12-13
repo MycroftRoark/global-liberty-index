@@ -98,7 +98,7 @@ function explorer(id){
   $('#main').innerHTML=`<section class="hero"><div class="wrap heroGrid"><div>
   <div class="eyebrow"><b></b> Edition ${db.edition} <span>/</span> ${rows.length} jurisdictions</div>
   <h1>${youth?'Youth':'Global'} <br>${youth?'Rights':'Liberty'} <em>Index</em></h1>
-  <p>${youth?'Where can young people work, study, travel and live independently?':'A libertarian measure of how freely people can live, work and use their property.'}</p>
+  <p>${youth?'The first global ranking of young people’s legal autonomy across 24 areas of life.':'A libertarian measure of how freely people can live, work and use their property.'}</p>
   <div class="row actions"><button data-act="lookup">${icon('search')} Find a country</button><a href="#${youth?'method/weights':'method'}">${youth?'How it’s scored':'Why this index?'} ${icon('next')}</a></div>
   </div><div id="map">${mapHTML(metric)}</div></div></section>
   <section class="wrap section" id="rankings">
@@ -318,7 +318,7 @@ function method(){
   <a href="#global/immigration_score"><strong>Immigration &amp; travel</strong><span>Can you enter, work and settle abroad? The score combines visitor access, foreign hiring, treaty rights and migrant stock.</span></a>
   <a href="#global/firearms_score"><strong>Firearm ownership</strong><span>Legal access to ownership and carry counts for 80% and civilian holdings for 20% when both are available.</span></a>
   <a href="#global/conscription_score"><strong>Conscription</strong><span>Fraser includes conscription under labour regulation. The GLI also scores it directly, distinguishing dormant laws from routine enforcement.</span></a>
-  <a href="#youth"><strong>Youth rights</strong><span>When can young people work, control earnings or sign a lease? The Youth Rights Index supplies this score.</span></a>
+  <a href="#youth"><strong>Youth rights</strong><span>When can young people work, control earnings or sign a lease? Explore the first global ranking of youth autonomy.</span></a>
   </div>
   <h3 id="evidence">What makes a score more objective?</h3>
   <p>A newspaper can publish without prior approval while a private citizen faces punishment for an opinion. Compare the two scores and open either one to see the evidence.</p>
@@ -358,6 +358,7 @@ function method(){
 }
 function downloads(){
   title('Data & citation')
+  const doi=document.querySelector('meta[name="citation_doi"]')?.content
   const link=(n,t,size=db.files[n])=>`<a class="download row" href="${n===db.archive?'':'data/'}${n}" download>${esc(t)}<small>${n.split('.').pop().toUpperCase()} ${size?size>1e6?(size/1e6).toFixed(1)+' MB':Math.ceil(size/1000)+' KB':''}</small>${icon('down')}</a>`
   $('#main').innerHTML=heading('Edition '+db.edition,'Data & citation','<p>Published scores, workbooks and replication files.</p>')+
   `<div class="wrap section data"><div><h2>Research files</h2>${link(db.archive,'Complete edition',db.bytes)}
@@ -365,7 +366,7 @@ function downloads(){
   ${Object.keys(db.graphics||{}).length?`<h3>Maps for sharing</h3><div class="prints">${Object.entries(db.graphics).map(([id,path])=>`<a download href="${esc(path)}"><img loading="lazy" width="1600" height="840" src="${esc(path)}" alt="${id==='global'?'Global Liberty':'Youth Rights'} map and top five"><span>${id==='global'?'Global Liberty':'Youth Rights'} ${icon('down')}</span></a>`).join('')}</div>`:''}
   <h3>Country tables and evidence</h3>${Object.keys(db.files).filter(n=>n.startsWith('GLI')&&n.endsWith('csv')).map(n=>link(n,n.slice(4,-9).replaceAll('_',' '))).join('')}
   <h3>Documentation and replication</h3>${Object.entries({'METHODOLOGY.md':'Full methodology','REPORT.md':'Edition report','DATA_DICTIONARY.md':'Data dictionary','CHANGES.csv':'Decision log','CHANGED_VALUES.csv':'Changes by value','RIGHTS.md':'Source credits','LICENSE':'License for original material','verify.py':'Numerical verifier','SHA256SUMS.txt':'File checksums'}).map(([n,t])=>link(n,t)).join('')}</div>
-  <div><h3>Cite this edition</h3><p id="citation">Global Liberty Index (${db.year}). Global Liberty Index and Youth Rights Index (Version ${db.edition}) [Data set]. https://github.com/MycroftRoark/global-liberty-index</p><button class="dark" data-act="cite">Copy citation</button>${link('CITATION.cff','Citation metadata')}
+  <div><h3>Cite this edition</h3><p id="citation">Global Liberty Index (${db.year}). Global Liberty Index and Youth Rights Index${doi?' '+db.year+' — Individual Freedom in 184 Jurisdictions':''} (Version ${db.edition}) [Data set]. ${doi?`Zenodo. <a style="overflow-wrap:anywhere" href="https://doi.org/${doi}">https://doi.org/${doi}</a>`:'https://github.com/MycroftRoark/global-liberty-index'}</p><button class="dark" data-act="cite">Copy citation</button>${link('CITATION.cff','Citation metadata')}
   <h3>Verify the data</h3><p>Unzip the edition and run <code>python verify.py</code> with Python 3.10+ to check files, ranks, scores and sources offline.</p><div class="kicker">Master archive · SHA-256</div><code class="digest">${db.hash}</code>
   <h3>Sources</h3><p>CC BY 4.0 covers original GLI material. Third-party material retains its own terms.</p><p><a href="https://github.com/MycroftRoark/global-liberty-index">Source code and edition history ↗</a></p></div></div>`
 }
