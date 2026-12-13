@@ -13,7 +13,8 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / '_site'
-MASTER, = ROOT.glob('GLI_*.zip')
+subprocess.run([sys.executable, '-B', str(ROOT/'update.py')], cwd=ROOT, check=True)
+MASTER = ROOT/'GLI_2026.2.zip'
 OUT.mkdir(exist_ok=True)
 for asset in ('index.html','style.css','app.js','model.js','mark.svg','world.json','NOTICE.txt','sans.woff2','serif.woff2','italic.woff2'):
     if asset.endswith(('.html','.css','.js','.txt')):
