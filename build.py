@@ -1,5 +1,6 @@
 """Compile the verified edition to a self-contained Pages tree. Python 3.10+, standard library."""
 import csv
+from html import escape
 import hashlib
 import json
 import re
@@ -41,7 +42,15 @@ def compile_edition(folder):
     year=book.stem.split('_')[-1]
     edition=MASTER.stem.removeprefix('GLI_')
     assert edition.startswith(year+'.')
-    assert (folder/'CITATION.cff').read_bytes()==(ROOT/'CITATION.cff').read_bytes()
+    # The public citation extends the sealed archive only with Zenodo publication fields.
+    original=(folder/'CITATION.cff').read_text(encoding='utf8').rstrip()
+    citation=(ROOT/'CITATION.cff').read_text(encoding='utf8').rstrip()
+    assert citation.startswith(original)
+    extra=citation[len(original):]
+    match=re.fullmatch(r'\ndoi: "(10\.5281/zenodo\.\d+)"\ndate-released: "(\d{4}-\d{2}-\d{2})"',extra)
+    assert not extra or match, 'Unexpected deviation from the archived citation'
+    doi,published=match.groups() if match else (None,None)
+    shutil.copyfile(ROOT/'CITATION.cff',OUT/'CITATION.cff')
     assert (folder/'LICENSE').read_bytes()==(ROOT/'LICENSE').read_bytes()
     d=v.readbook(book,False)
     ix={s:{v.get(d,s,col,i):i for i in range(start,start+184)} for s,(col,start) in v.SPAN.items() if s in d}
@@ -161,20 +170,55 @@ def compile_edition(folder):
                   {'@type':'DataDownload','name':name,'encodingFormat':formats[Path(name).suffix],
                    'contentUrl':url+('' if name==MASTER.name else 'data/')+name}
                   for name in [MASTER.name,*files] if Path(name).suffix in formats]}
-    doi={'2026.1':'10.5281/zenodo.25142918'}.get(edition)
-    if doi: metadata['identifier']='https://doi.org/'+doi
+    if doi:
+        metadata.update(identifier='https://doi.org/'+doi,datePublished=published)
     page=OUT/'index.html'
-    tag='<script type="application/ld+json">'+json.dumps(metadata).replace('<',r'\u003c')+'</script>'
-    if doi: tag+=f'<meta name="citation_doi" content="{doi}">'
-    if 'global' in graphics:
-        tag+=f'<meta property="og:image" content="{url}{graphics["global"]}"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="840"><meta property="og:image:alt" content="Global Liberty Index {edition} world map and five highest scores"><meta name="twitter:card" content="summary_large_image">'
-    html=page.read_text(encoding='utf8').replace('</head>',tag+'</head>')
+    html=page.read_text(encoding='utf8')
     # Key evidence requests to the data schema as well as the edition.
     html=html.replace('<html lang="en">','<html lang="en" data-rev="'+hashlib.sha256((ROOT/'build.py').read_bytes()+MASTER.read_bytes()).hexdigest()[:12]+'">')
     for asset in ('model.js','app.js','style.css','mark.svg'):
         fingerprint=hashlib.sha256((OUT/asset).read_bytes()).hexdigest()[:12]
         html=html.replace('"'+asset+'"','"'+asset+'?v='+fingerprint+'"')
-    page.write_text(html,encoding='utf8',newline='\n')
+    pages=[
+        ('global','Global Liberty Index','global','Compare economic and personal freedom in 184 jurisdictions, from taxes and property rights to speech, immigration, firearm ownership, conscription and youth rights.'),
+        ('youth','Youth Rights Index','youth_rights','When can young people work, keep their earnings or sign a lease independently? Compare legal autonomy across 24 areas of life in 184 jurisdictions.')]
+    for slug,name,key,description in pages:
+        path='' if slug=='global' else 'youth.html'
+        title=f'{name} {year} | 184 jurisdictions'
+        tags=[f'<title>{title}</title>',f'<link rel="canonical" href="{url}{path}">',
+              f'<meta name="description" content="{description}">',
+              f'<meta property="og:url" content="{url}{path}">',
+              '<meta property="og:type" content="website">',
+              '<meta property="og:site_name" content="Global Liberty Index">',
+              '<script type="application/ld+json">'+json.dumps(metadata).replace('<',r'\u003c')+'</script>']
+        if doi: tags.append(f'<meta name="citation_doi" content="{doi}">')
+        for attr,prefix in [('property','og'),('name','twitter')]:
+            props={'title':title,'description':description}
+            if slug in graphics:
+                props.update(image=url+graphics[slug])
+                props['image:alt']=f'{name} {edition} world map and five highest scores'
+                if prefix=='og':
+                    props.update({'image:width':'1600','image:height':'840','image:type':'image/png'})
+                else: props['card']='summary_large_image'
+            tags.extend(f'<meta {attr}="{prefix}:{k}" content="{escape(v)}">' for k,v in props.items())
+        ordered=sorted(data.values(),key=lambda c:(c[key+'_rank'] or 999,c['country']))
+        def row(c):
+            rank=c[key+'_rank'] or '—'
+            value=c[key+'_score']
+            score='—' if value is None else f'{value:.3f}'
+            return f'<tr><td>{rank}</td><th scope="row">{escape(c["country"])}</th><td>{score}</td></tr>'
+        fallback=f"""
+        <div class="wrap section static">
+        <h1>{name} {edition}</h1><p>{description}</p>
+        <p><a href="./">Global rankings</a> · <a href="youth.html">Youth rankings</a> ·
+        <a href="{MASTER.name}">Download edition</a> · <a href="data/METHODOLOGY.md">Methodology</a></p>
+        <table><thead><tr><th>Rank</th><th>Jurisdiction</th><th>Score / 10</th></tr></thead>
+        <tbody>{''.join(map(row,ordered))}</tbody></table></div>"""
+        content=html.replace('<!-- edition metadata -->','\n'.join(tags))
+        content=content.replace('<!-- published rankings -->',fallback)
+        (OUT/(path or 'index.html')).write_text(content,encoding='utf8',newline='\n')
+    (OUT/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f'<url><loc>{url}</loc></url><url><loc>{url}youth.html</loc></url></urlset>',encoding='utf8')
     for name in files:
         shutil.copyfile(folder/name,OUT/'data'/name)
     print('Built',edition,len(data),'profiles and',sum(len(i['y']) for i in info.values()),'youth source records')

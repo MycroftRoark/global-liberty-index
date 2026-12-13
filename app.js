@@ -52,9 +52,12 @@ function render(){
   generation++
   $('#dialog').close();$('#tip').hidden=true
   restore()
-  route=location.hash.slice(1).split('?')[0]||'global'
+  const youthPage=location.pathname.endsWith('/youth.html')
+  route=location.hash.slice(1).split('?')[0]||(youthPage?'youth':'global')
   const [view,id,key]=route.split('/')
   youth=view==='youth'||(view==='country'&&key==='youth')||(view==='compare'&&key==='youth')
+  // A shared URL needs the right preview even when the crawler ignores fragments.
+  if(youth!==youthPage) history.replaceState(history.state,'',(youth?'youth.html':'./')+location.search+location.hash)
   document.body.classList.toggle('youth',youth)
   $('#scenario').innerHTML=custom?`<div class="wrap row">Custom weights · Unofficial calculation <button data-act="reset">Restore published weights ×</button></div>`:''
   $('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')
@@ -102,7 +105,7 @@ function explorer(id){
   <div class="row actions"><button data-act="lookup">${icon('search')} Find a country</button><a href="#${youth?'method/weights':'method'}">${youth?'How it’s scored':'Why this index?'} ${icon('next')}</a></div>
   </div><div id="map">${mapHTML(metric)}</div></div></section>
   <section class="wrap section" id="rankings">
-  <div class="row heading"><h2 class="sr">Rankings</h2><div class="seg" id="tabs">${['Rankings','Coverage','Sensitivity'].map((s,i)=>`<button data-mode="${['rank','coverage','sensitivity'][i]}" aria-pressed="${!i}">${s}</button>`).join('')}</div><button class="quiet" data-act="csv" aria-label="Download table as CSV">${icon('down')} <span>Export</span> CSV</button></div>
+  <div class="row heading"><h2 class="sr">Rankings</h2><div class="seg" id="tabs">${['Rankings','Coverage','Sensitivity'].map((s,i)=>`<button data-mode="${['rank','coverage','sensitivity'][i]}" aria-pressed="${!i}">${s}</button>`).join('')}</div><div class="row"><button class="quiet" data-act="copy" aria-label="Copy link to rankings">${icon('link')} <span>Copy link</span></button><button class="quiet" data-act="csv" aria-label="Download table as CSV">${icon('down')} <span>Export</span> CSV</button></div></div>
   <div class="tools"><label class="search">${icon('search')}<input id="search" type="search" placeholder="Search countries" aria-label="Search countries"></label>${selectMetric(metric)}<select id="region" aria-label="Region"><option value="">All regions</option>${[...new Set(rows.map(c=>c.region))].sort().map(t=>option(t,t)).join('')}</select><button data-act="pair" id="pair">Compare</button></div>
   <div class="row hint"><span id="count" role="status"></span><span id="units"></span></div>
   <div id="note"></div><div id="results" class="scroll"></div>
@@ -366,8 +369,8 @@ function downloads(){
   ${Object.keys(db.graphics||{}).length?`<h3>Maps for sharing</h3><div class="prints">${Object.entries(db.graphics).map(([id,path])=>`<a download href="${esc(path)}"><img loading="lazy" width="1600" height="840" src="${esc(path)}" alt="${id==='global'?'Global Liberty':'Youth Rights'} map and top five"><span>${id==='global'?'Global Liberty':'Youth Rights'} ${icon('down')}</span></a>`).join('')}</div>`:''}
   <h3>Country tables and evidence</h3>${Object.keys(db.files).filter(n=>n.startsWith('GLI')&&n.endsWith('csv')).map(n=>link(n,n.slice(4,-9).replaceAll('_',' '))).join('')}
   <h3>Documentation and replication</h3>${Object.entries({'METHODOLOGY.md':'Full methodology','REPORT.md':'Edition report','DATA_DICTIONARY.md':'Data dictionary','CHANGES.csv':'Decision log','CHANGED_VALUES.csv':'Changes by value','RIGHTS.md':'Source credits','LICENSE':'License for original material','verify.py':'Numerical verifier','SHA256SUMS.txt':'File checksums'}).map(([n,t])=>link(n,t)).join('')}</div>
-  <div><h3>Cite this edition</h3><p id="citation">Global Liberty Index (${db.year}). Global Liberty Index and Youth Rights Index${doi?' '+db.year+' — Individual Freedom in 184 Jurisdictions':''} (Version ${db.edition}) [Data set]. ${doi?`Zenodo. <a style="overflow-wrap:anywhere" href="https://doi.org/${doi}">https://doi.org/${doi}</a>`:'https://github.com/MycroftRoark/global-liberty-index'}</p><button class="dark" data-act="cite">Copy citation</button>${link('CITATION.cff','Citation metadata')}
-  <h3>Verify the data</h3><p>Unzip the edition and run <code>python verify.py</code> with Python 3.10+ to check files, ranks, scores and sources offline.</p><div class="kicker">Master archive · SHA-256</div><code class="digest">${db.hash}</code>
+  <div><h3>Cite this edition</h3><p id="citation">Global Liberty Index (${db.year}). Global Liberty Index and Youth Rights Index${doi?' '+db.year+' — Individual Freedom in 184 Jurisdictions':''} (Version ${db.edition}) [Data set]. ${doi?`Zenodo. <a style="overflow-wrap:anywhere" href="https://doi.org/${doi}">https://doi.org/${doi}</a>`:'https://github.com/MycroftRoark/global-liberty-index'}</p><button class="dark" data-act="cite">Copy citation</button><a class="download row" download href="CITATION.cff">Citation metadata<small>CFF</small>${icon('down')}</a>
+  <h3>Verify the data</h3><p>Unzip the edition and run <code>python verify.py</code> with Python 3.10+. To recreate the nine tables in an empty directory, run <code>python verify.py --export ../gli-results</code>.</p><div class="kicker">Master archive · SHA-256</div><code class="digest">${db.hash}</code>
   <h3>Sources</h3><p>CC BY 4.0 covers original GLI material. Third-party material retains its own terms.</p><p><a href="https://github.com/MycroftRoark/global-liberty-index">Source code and edition history ↗</a></p></div></div>`
 }
 function dialog(t,content,cls=''){
@@ -503,6 +506,11 @@ $('#dialog').addEventListener('close',()=>{const t=$('#tip');if(t){t.hidden=true
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'))
 $('#weightButton').innerHTML=icon('tune')+'<span><span>Adjust </span>weights</span>'
 $('.skip').onclick=e=>{e.preventDefault();$('#main').focus()}
+const published=$('#main .static')
+if(published){
+  published.hidden=true
+  published.insertAdjacentHTML('beforebegin','<div class="wrap loading" role="status">Loading interactive rankings…</div>')
+}
 Promise.all([get('index-data.json'),get('world.json')]).then(([data,map])=>{
   db=data;world=map
   ;({groups,weights:defaults}=setup(db))
@@ -514,8 +522,13 @@ Promise.all([get('index-data.json'),get('world.json')]).then(([data,map])=>{
     'Youth legal indicators':db.legal}
   $('#version').textContent='Edition '+db.edition
   $('#weightButton').onclick=adjust
-  window.addEventListener('hashchange',render)
+  window.addEventListener('popstate',render)
   render()
-}).catch(e=>{console.error(e);$('#main').innerHTML='<div class="wrap section"><h2>Could not load the edition.</h2><p>Reload this page or <a href="https://github.com/MycroftRoark/global-liberty-index">download the master on GitHub</a>.</p></div>'})
-
-
+}).catch(e=>{
+  console.error(e)
+  if(!published)return
+  published.hidden=false
+  published.querySelector('p').textContent='Interactive features could not load. The published rankings and downloads are available below.'
+  $('#main').replaceChildren(published)
+  document.body.classList.add('offline')
+})

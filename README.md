@@ -1,6 +1,8 @@
 [![Global Liberty Index 2026.1. Map of 184 jurisdictions and five highest scores.](figures/global-2026.1.png)](https://mycroftroark.github.io/global-liberty-index/)
 
-[Explore the rankings](https://mycroftroark.github.io/global-liberty-index/) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Methodology](https://mycroftroark.github.io/global-liberty-index/#method) · [Download 2026.1](GLI_2026.1.zip)
+[![DOI 10.5281/zenodo.25142918](https://zenodo.org/badge/DOI/10.5281/zenodo.25142918.svg)](https://doi.org/10.5281/zenodo.25142918)
+
+[Global rankings](https://mycroftroark.github.io/global-liberty-index/) · [Youth rankings](https://mycroftroark.github.io/global-liberty-index/youth.html) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Methodology](https://mycroftroark.github.io/global-liberty-index/#method) · [Download 2026.1](GLI_2026.1.zip)
 
 **How freely can people live, work and use their property?** The Global Liberty Index compares 184 jurisdictions on a libertarian standard of negative liberty. It builds on Cato, Fraser and Heritage, giving more restrictions a separate score and testing specific acts against law and practice.
 
@@ -11,9 +13,9 @@
 | [Immigration and travel](https://mycroftroark.github.io/global-liberty-index/#global/immigration_score) | Can someone enter, accept a job and settle in another country? | 5% |
 | [Firearm ownership](https://mycroftroark.github.io/global-liberty-index/#global/firearms_score) | How restrictive are ownership and carry laws, and how widespread is civilian ownership? | 5% |
 | [Conscription](https://mycroftroark.github.io/global-liberty-index/#global/conscription_score) | Can the state compel service, and how regularly does it do so? | 3.5% directly through Personal |
-| [Youth Rights Index](https://mycroftroark.github.io/global-liberty-index/#youth) | When can young people work, control earnings, travel or live independently? | 10% |
+| [Youth Rights Index](https://mycroftroark.github.io/global-liberty-index/youth.html) | When can young people work, control earnings, travel or live independently? | 10% |
 
-The GLI weights Economic at 45%, Personal at 35% and Other liberties at 20%. Conscription also appears in Fraser’s labour series. The [Youth Rights Index](https://mycroftroark.github.io/global-liberty-index/#youth) is the first global ranking devoted to young people’s legal autonomy across 24 areas of life. Its standalone score also enters the GLI.
+The GLI weights Economic at 45%, Personal at 35% and Other liberties at 20%. Conscription also appears in Fraser’s labour series. The [Youth Rights Index](https://mycroftroark.github.io/global-liberty-index/youth.html) is the first global ranking devoted to young people’s legal autonomy across 24 areas of life. Its standalone score also enters the GLI.
 
 [Global map (PNG)](figures/global-2026.1.png) · [Youth map (PNG)](figures/youth-2026.1.png)
 
@@ -51,9 +53,11 @@ python -m http.server 8000 --directory _site --bind 127.0.0.1
 
 Open http://127.0.0.1:8000/. The builder verifies the master, projects source records into one file per jurisdiction and copies downloads byte for byte. The browser fetches evidence only when a country opens. The tests compare all default scores and ranks and three alternative models to the supplied results. The map uses simplified Natural Earth 1:50m boundaries in Equal Earth projection. Flags and fonts are self-hosted.
 
+To reproduce the nine CSV tables, unzip the master and run `python verify.py --export ../gli-results` inside the extracted folder. Use an empty output directory.
+
 ## Maintain the series
 
-The only scoring source is the versioned GLI ZIP. For a new edition, replace that archive, mirror its CITATION.cff and LICENSE at the root, and update the edition references above. Add the new edition DOI to the mapping in build.py once published. Build in a clean checkout. Check any source schema or weighting changes against build.py and model.js, update edition-specific expected counts in test.js and run both checks. Never edit generated data in `_site`. Only use a trusted edition because the build runs its verifier.
+The only scoring source is the versioned GLI ZIP. For a new edition, replace that archive, mirror its CITATION.cff and LICENSE at the root, and update the edition references above. After publication, append doi and date-released to the root CITATION.cff and update the DOI badge. The builder checks these additions separately from the archived citation. Build in a clean checkout. Check any source schema or weighting changes against build.py and model.js, update edition-specific expected counts in test.js and run both checks. Never edit generated data in `_site`. Only use a trusted edition because the build runs its verifier.
 
 To regenerate the optional share graphics, run `python figures.py` after building. It uses Pillow and Georgia and Arial font files in the directory specified by `GLI_FONTS` (default `C:/Windows/Fonts`). Update the graphics linked here for each edition. The site skips missing graphics.
 

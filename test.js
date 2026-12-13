@@ -98,3 +98,37 @@ assert.equal(rows.filter(c=>c.immigration_score===null).length,20)
 console.log('PASS: 184 profiles, 10 score groups, 8 rank series, 3 alternative models, coverage, cutoffs, ties, source joins, economic provenance, Personal inputs, geography and downloads.')
 
 
+
+// Social crawlers and readers without scripting receive a complete, edition-specific table.
+const cff=fs.readFileSync('CITATION.cff','utf8')
+assert.equal(digest('CITATION.cff'),digest('_site/CITATION.cff'))
+const doi=cff.match(/^doi: "(.+)"$/m)?.[1]
+for(const [slug,file,key] of [['global','index.html','global'],['youth','youth.html','youth_rights']]){
+  const html=fs.readFileSync('_site/'+file,'utf8')
+  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
+  if(doi){
+    assert.equal(schema.identifier,'https://doi.org/'+doi)
+    assert(html.includes(`name="citation_doi" content="${doi}"`))
+  }
+  const canonical=schema.url+(slug==='global'?'':file)
+  assert(html.includes(`rel="canonical" href="${canonical}"`))
+  assert(html.includes(`property="og:url" content="${canonical}"`))
+  if(db.graphics[slug]){
+    for(const prefix of ['og','twitter'])assert(html.includes(`"${prefix}:image" content="${schema.url+db.graphics[slug]}"`))
+    assert(html.includes('name="twitter:card" content="summary_large_image"'))
+  }
+  const cells=[...html.matchAll(/<tr><td>([^<]+)<\/td><th scope="row">([^<]+)<\/th><td>([^<]+)<\/td><\/tr>/g)]
+  assert.equal(cells.length,184)
+  const expected=new Map(rows.map(c=>[c.country,c]))
+  let previous=0
+  for(const [,rank,name,score] of cells){
+    const country=name.replaceAll('&amp;','&').replaceAll('&#x27;',"'")
+    const c=expected.get(country)
+    assert(c,country)
+    expected.delete(country)
+    assert.equal(rank,String(c[key+'_rank']??'—'))
+    assert.equal(score,c[key+'_score']?.toFixed(3)??'—')
+    if(rank!=='—'){assert(+rank>=previous);previous=+rank}
+  }
+}
+console.log('PASS: citation, canonical URLs, preview images and 368 static rankings.')

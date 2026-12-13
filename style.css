@@ -345,3 +345,12 @@ body,.hero,.subhero{background:white;color:black}
 .prints a:hover{text-decoration:underline}
 .prints img{width:100%;height:auto;display:block;border:1px solid var(--line)}
 .prints span{display:flex;align-items:center;justify-content:space-between;padding-block:7px}
+
+.static th:nth-child(2){text-align:left;white-space:normal;overflow-wrap:anywhere}
+.static p{line-height:1.6}
+.static a{text-decoration:underline}
+.static h1{font-size:clamp(32px,6vw,72px)}
+@media(scripting:none){header,footer{display:none}}
+.offline header,.offline footer{display:none}
+.static[hidden]{display:none}
+.data code{overflow-wrap:anywhere}
