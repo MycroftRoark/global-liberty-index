@@ -3,6 +3,11 @@
 'use strict'
 // The arrays follow the order in the edition. Values are relative weight points.
 function setup(d) {
+  if(d.fields){
+    const fields=d.fields
+    d.countries=d.countries.map(values=>Object.fromEntries(fields.map((k,i)=>[k,values[i]])))
+    delete d.fields
+  }
   const economic=Object.keys(d.countries[0]).filter(k=>k.endsWith('_100')&&k!=='civilian_firearms_per_100')
   const groups={
     global_score:['Global Liberty',['economic_score','personal_score','other_score'],[45,35,20]],
@@ -72,4 +77,5 @@ function rank(rows,k){
   return xs.map(x=>valid(x)?1+xs.filter(y=>valid(y)&&y>x+1e-10).length:null)
 }
 if(typeof module!=='undefined')module.exports={setup,recalc,rank}
+
 

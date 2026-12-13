@@ -7,7 +7,11 @@ const crypto=require('node:crypto')
 const {setup,recalc,rank}=require('./_site/model.js')
 const db=require('./_site/index-data.json')
 const [map]=require('./_site/world.json')
+const fields=db.fields
+assert.equal(new Set(fields).size,fields.length)
+assert(db.countries.every(row=>row.length===fields.length))
 const {weights,groups}=setup(db)
+assert(db.countries.every(c=>Object.keys(c).length===fields.length))
 const rows=db.countries
 assert.equal(rows.length,184)
 assert.equal(new Set(rows.map(c=>c.iso3)).size,184)
@@ -16,6 +20,12 @@ assert.equal(digest('_site/'+db.archive),db.hash)
 for(const line of fs.readFileSync('_site/data/SHA256SUMS.txt','utf8').trim().split(/\r?\n/)){
   const [expected,name]=line.split('  ')
   assert.equal(digest('_site/data/'+name),expected,name)
+}
+for(const path of Object.values(db.graphics)){
+  const file=fs.readFileSync('_site/'+path)
+  assert.equal(digest(path),digest('_site/'+path))
+  assert.equal(file.readUInt32BE(16),1600)
+  assert.equal(file.readUInt32BE(20),840)
 }
 const calculated=rows.map(c=>recalc(c,weights))
 let sources=0,ids=0,observed=0
@@ -86,4 +96,5 @@ for(const c of rows)assert.equal(recalc(c,extreme).youth_score,c.core_score)
 assert.deepEqual(rank([0,null,2,2,1].map(x=>({x})),'x'),[4,null,1,1,3])
 assert.equal(rows.filter(c=>c.immigration_score===null).length,20)
 console.log('PASS: 184 profiles, 10 score groups, 8 rank series, 3 alternative models, coverage, cutoffs, ties, source joins, economic provenance, Personal inputs, geography and downloads.')
+
 

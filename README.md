@@ -1,12 +1,10 @@
-# Global Liberty Index
+[![Global Liberty Index 2026.1. Map of 184 jurisdictions and five highest scores.](figures/global-2026.1.png)](https://mycroftroark.github.io/global-liberty-index/)
 
-[Explore the rankings](https://mycroftroark.github.io/global-liberty-index/) · [What the index adds](https://mycroftroark.github.io/global-liberty-index/#method) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Download edition 2026.1](GLI_2026.1.zip)
+[Explore the rankings](https://mycroftroark.github.io/global-liberty-index/) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Methodology](https://mycroftroark.github.io/global-liberty-index/#method) · [Download 2026.1](GLI_2026.1.zip)
 
-**How much control do people have over their own lives, labour and property?** The Global Liberty Index (GLI) compares 184 jurisdictions using a libertarian standard of negative liberty. It asks how far people can act peacefully and deal with one another by mutual consent.
+**How freely can people live, work and use their property?** The Global Liberty Index compares 184 jurisdictions on a libertarian standard of negative liberty. It builds on Cato, Fraser and Heritage, giving more restrictions a separate score and testing specific acts against law and practice.
 
-The project has two aims. The first is to cover restrictions that broad economic and institutional measures can miss. The second is to make the evidence behind the scores more direct and easier to check. The GLI builds on Cato and Fraser’s *Human Freedom Index*, Fraser’s *Economic Freedom of the World* and Heritage’s *Index of Economic Freedom*.
-
-## What does the GLI measure separately?
+## What the index adds
 
 | Freedom | Question | Share of the global score at full coverage |
 | --- | --- | ---: |
@@ -15,9 +13,12 @@ The project has two aims. The first is to cover restrictions that broad economic
 | [Conscription](https://mycroftroark.github.io/global-liberty-index/#global/conscription_score) | Can the state compel service, and how regularly does it do so? | 3.5% directly through Personal |
 | [Youth Rights Index](https://mycroftroark.github.io/global-liberty-index/#youth) | When can young people work, control earnings, travel or live independently? | 10% |
 
-These shares sit **inside** the three main categories. Economic accounts for 45%, Personal for 35% and Other for 20%. Fraser also includes conscription within its labour series. The standalone Youth Rights Index uses the same 70% legal and 30% core model as the GLI.
+The GLI weights Economic at 45%, Personal at 35% and Other liberties at 20%. Conscription also appears in Fraser’s labour series. The standalone [Youth Rights Index](https://mycroftroark.github.io/global-liberty-index/#youth) uses the same 70% legal and 30% core model as the GLI.
 
-## How does the measurement differ?
+[Global map (PNG)](figures/global-2026.1.png) · [Youth map (PNG)](figures/youth-2026.1.png)
+
+<details>
+<summary>How the GLI differs from Cato, Fraser and Heritage</summary>
 
 - **Speech and information.** The GLI replaces the inherited media and expression composite with eight tests grounded in law and documented practice. General speech and publication are distinct. For example, Germany scores [3.000 on general peaceful expression](https://mycroftroark.github.io/global-liberty-index/#country/DEU/global/general_peaceful_expression) and [8.000 on publication and media](https://mycroftroark.github.io/global-liberty-index/#country/DEU/global/publication_media). Each link opens the underlying assessment.
 - **Individual freedom and political institutions.** The GLI assigns no general points for democracy, free elections, cultural approval or equality of outcomes. The association score uses assembly, civil society entry and exit, and repression. It omits the HFI party component. The GLI also rebuilds rule of law and aggregates two movement series. Some inherited inputs still use expert assessments.
@@ -26,7 +27,9 @@ These shares sit **inside** the three main categories. Economic accounts for 45%
 
 [Source editions and methodology](https://mycroftroark.github.io/global-liberty-index/#method/sources) · [Detailed economic comparison](https://mycroftroark.github.io/global-liberty-index/#method/economy)
 
-Open a country to inspect the evidence. Switch the table to Coverage or Sensitivity to examine missing observations. An observed zero stays in the model. Missing values have no weight. Custom scenarios are shareable via the URL and never overwrite published results.
+</details>
+
+Open a country to inspect its evidence. Coverage shows how much weight has data. Sensitivity shows alternative rankings. Custom weights travel with the URL.
 
 ## Data and citation
 
@@ -50,6 +53,9 @@ Open http://127.0.0.1:8000/. The builder verifies the master, projects source re
 
 ## Maintain the series
 
-The only data source is the versioned GLI ZIP. For a new edition, replace that archive, mirror its CITATION.cff and LICENSE at the root, and update the edition references above. Build in a clean checkout. Check any source schema or weighting changes against build.py and model.js, update edition-specific expected counts in test.js and run both checks. Never edit generated data in `_site`. Only use a trusted edition because the build runs its verifier.
+The only scoring source is the versioned GLI ZIP. For a new edition, replace that archive, mirror its CITATION.cff and LICENSE at the root, and update the edition references above. Build in a clean checkout. Check any source schema or weighting changes against build.py and model.js, update edition-specific expected counts in test.js and run both checks. Never edit generated data in `_site`. Only use a trusted edition because the build runs its verifier.
+
+To regenerate the optional share graphics, run `python figures.py` after building. It uses Pillow and Georgia and Arial font files in the directory specified by `GLI_FONTS` (default `C:/Windows/Fonts`). Update the graphics linked here for each edition. The site skips missing graphics.
 
 GitHub Actions builds and tests each push to main before deploying the static files to Pages. Preserve each formal edition with a version tag, its exact master archive and checksums. Record any archive identifier only after issuance.
+

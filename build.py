@@ -133,9 +133,19 @@ def compile_edition(folder):
     for iso,rec in info.items():
         assert len(rec['a'])==8 and len(rec['l'])==25
         dump(OUT/'records'/f'{iso}.json',rec)
+    graphics={}
+    for slug in ('global','youth'):
+        figure=ROOT/'figures'/f'{slug}-{edition}.png'
+        if figure.is_file():
+            (OUT/'figures').mkdir(exist_ok=True)
+            shutil.copyfile(figure,OUT/'figures'/figure.name)
+            graphics[slug]='figures/'+figure.name
     files={p.name:p.stat().st_size for p in sorted(folder.iterdir()) if p.is_file()}
-    dump(OUT/'index-data.json',dict(countries=list(data.values()),meta=meta,legal=legal,expression=expression,
-         files=files,edition=edition,year=year,archive=MASTER.name,hash=hashlib.sha256(MASTER.read_bytes()).hexdigest(),
+    # Transmit field names once. Rehydrate before scoring, with no precision change.
+    fields=list(next(iter(data.values())))
+    assert all(list(c)==fields for c in data.values())
+    dump(OUT/'index-data.json',dict(fields=fields,countries=[list(c.values()) for c in data.values()],meta=meta,legal=legal,expression=expression,
+         graphics=graphics,files=files,edition=edition,year=year,archive=MASTER.name,bytes=MASTER.stat().st_size,hash=hashlib.sha256(MASTER.read_bytes()).hexdigest(),
          youthRecords=sum(len(i['y']) for i in info.values())))
     # Expose a machine-readable dataset record without a second edition manifest.
     url='https://mycroftroark.github.io/global-liberty-index/'
@@ -153,10 +163,12 @@ def compile_edition(folder):
                   for name in [MASTER.name,*files] if Path(name).suffix in formats]}
     page=OUT/'index.html'
     tag='<script type="application/ld+json">'+json.dumps(metadata).replace('<',r'\u003c')+'</script>'
+    if 'global' in graphics:
+        tag+=f'<meta property="og:image" content="{url}{graphics["global"]}"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="840"><meta property="og:image:alt" content="Global Liberty Index {edition} world map and five highest scores"><meta name="twitter:card" content="summary_large_image">'
     html=page.read_text(encoding='utf8').replace('</head>',tag+'</head>')
     # Key evidence requests to the data schema as well as the edition.
     html=html.replace('<html lang="en">','<html lang="en" data-rev="'+hashlib.sha256((ROOT/'build.py').read_bytes()+MASTER.read_bytes()).hexdigest()[:12]+'">')
-    for asset in ('model.js','app.js','style.css'):
+    for asset in ('model.js','app.js','style.css','mark.svg'):
         fingerprint=hashlib.sha256((OUT/asset).read_bytes()).hexdigest()[:12]
         html=html.replace('"'+asset+'"','"'+asset+'?v='+fingerprint+'"')
     page.write_text(html,encoding='utf8',newline='\n')
@@ -170,3 +182,4 @@ with TemporaryDirectory() as tmp:
         assert all(Path(n).name==n for n in z.namelist())
         z.extractall(tmp)
     compile_edition(Path(tmp))
+

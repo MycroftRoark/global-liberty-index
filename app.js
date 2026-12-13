@@ -16,7 +16,7 @@ function icon(k){return `<svg width="17" height="17" viewBox="0 0 24 24" fill="n
 let db,world,groups,defaults,w,rows,by,sections,base,ranks,custom,route,metric,mode,region,q,sort,asc,picks=[],generation=0,youth=false
 const label=k=>names[k]||db.meta[k]?.[0]||word(k)
 const scale=k=>k.endsWith('_100')?100:10
-const flag=c=>`<img class="flag" loading="lazy" src="flags/${c.iso3}.svg" alt="">`
+const flag=(c,eager=false)=>`<img class="flag" loading="${eager?'eager':'lazy'}" src="flags/${c.iso3}.svg" alt="">`
 const rankOf=(c,k)=>{if(!ranks[k])ranks[k]=Object.fromEntries(rank(rows,k).map((v,i)=>[rows[i].iso3,v]));return ranks[k][c.iso3]}
 const get=async url=>{const r=await fetch(url+'?v='+document.documentElement.dataset.rev);if(!r.ok)throw Error(url);return r.json()}
 const option=(v,t,s)=>`<option value="${esc(v)}" ${v===s?'selected':''}>${esc(t)}</option>`
@@ -66,25 +66,29 @@ function render(){
   else explorer(id)
   window.scrollTo(0,0)
   $('#main').focus({preventScroll:true})
-  if(view==='method'&&['economy','scope','evidence','weights','sources'].includes(id))document.getElementById(id).scrollIntoView()
+  if(view==='method'){
+    const section=['economy','scope','evidence','weights','sources'].includes(id)
+    $('.methodnav a[href="#'+(section?route:'method')+'"]')?.setAttribute('aria-current','location')
+    if(section)document.getElementById(id).scrollIntoView()
+  }
 }
 const aliases={USA:'america us usa',GBR:'britain uk england',MMR:'myanmar',SWZ:'eswatini',KGZ:'kyrgyzstan',TUR:'turkiye',CIV:'ivory coast',CPV:'cape verde',KOR:'republic of korea',COD:'drc',ARE:'uae',FSM:'federated states of micronesia',CZE:'czechia',TLS:'east timor'}
 const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f’'\s.-]/g,'').toLowerCase().trim()
 function matches(c,t){return clean(c.country+' '+c.iso3+' '+(aliases[c.iso3]||'')).includes(clean(t))}
-const palette=()=>youth?['#5e4658','#9d6468','#c58270','#e4a676','#f3cd91','#ffefbd']:['#26535b','#337675','#53a18b','#a5c998','#e9d789','#ffac55']
+const palette=()=>youth?['#f8dbc2','#f4b181','#ed8552','#d95230','#a72c2d','#671635']:['#d5e7fa','#a8cdf8','#70a6ea','#387de0','#194fb8','#102972']
 function mapHTML(k,large=false){
   const colors=palette(),values=rows.map(c=>c[k]).filter(valid).sort((a,b)=>a-b)
   const cuts=[1,2,3,4,5].map(x=>values[Math.floor(values.length*x/6)])
-  const fill=c=>valid(c?.[k])?colors[cuts.filter(t=>c[k]>=t).length]:'#415057'
+  const fill=c=>valid(c?.[k])?colors[cuts.filter(t=>c[k]>=t).length]:'#d3d4d4'
   let dots=''
   const shapes=Object.entries(world[0]).map(([id,[path,pt]])=>{
     const c=by[id],a=c?`data-iso="${id}"`:''
     if(pt&&c)dots+=`<circle ${a} cx="${pt[0]}" cy="${pt[1]}" r="2.8" fill="${fill(c)}"/>`
     return `<path ${a} fill="${fill(c)}" d="${path}"/>`
   }).join('')
-  return `<div class="atlas ${large?'large':''}"><div class="mapbar row"><span>${esc(label(k))} · 0–${scale(k)}</span>${large?'<div><button data-act="less" aria-label="Zoom out">−</button><button data-act="fit">Fit</button><button data-act="more" aria-label="Zoom in">+</button></div>':`<button data-act="expand" aria-label="Expand map">${icon('expand')}</button>`}</div>
-  <div class="canvas"><svg viewBox="0 0 1000 438" aria-label="${esc(label(k))} map. All values are available in the ranking table." role="img"><path d="${world[1]}" fill="none" stroke="#ffffff16" stroke-width="1"/>${shapes}${dots}</svg></div>
-  <div class="legend row"><span>Lower</span><i title="Six score groups based on rank" style="background:linear-gradient(90deg,${colors.map((x,i)=>`${x} ${i*100/6}% ${(i+1)*100/6}%`).join(',')})"></i><span>Higher</span><span class="missing">No score</span></div></div>`
+  return `<div class="atlas ${label(k).length>16?'long':''} ${large?'large':''}"><div class="mapbar row"><span>${esc(label(k))} <span class="range">/ ${scale(k)}</span></span>${large?'<div><button data-act="less" aria-label="Zoom out">−</button><button data-act="fit">Fit</button><button data-act="more" aria-label="Zoom in">+</button></div>':`<button data-act="expand" aria-label="Expand map">${icon('expand')}</button>`}</div>
+  <div class="canvas"><svg viewBox="-4 -4 1008 449" aria-label="${esc(label(k))} map. All values are available in the ranking table." role="img"><path d="${world[1]}" fill="none" class="graticule"/>${shapes}${dots}</svg></div>
+  <div class="legend row" data-caption="${esc(label(k))}"><span>Lower</span><i title="Six score groups based on rank" style="background:linear-gradient(90deg,${colors.map((x,i)=>`${x} ${i*100/6}% ${(i+1)*100/6}%`).join(',')})"></i><span>Higher</span><span class="missing">No score</span></div>${large?`<div class="cuts">Colour breaks at ${[...new Set(cuts)].filter(valid).map(x=>fmt(x)).join(' · ')||'—'}</div>`:''}</div>`
 }
 function explorer(id){
   metric=Object.values(sections).flat().includes(id)?id:youth?Y:G
@@ -92,17 +96,17 @@ function explorer(id){
   const heading=youth?'Youth Rights':'Global Liberty'
   title(heading+' Index')
   $('#main').innerHTML=`<section class="hero"><div class="wrap heroGrid"><div>
-  <div class="eyebrow"><b></b> ${db.edition} edition &nbsp; / &nbsp; 184 jurisdictions</div>
-  <h1>${heading} <br><em>Index</em></h1>
-  <p>${youth?'Where can young people make their own decisions? Compare the freedom to work, manage money, travel, study and live independently.':'A libertarian measure of what people are free to do with their lives, their labour and their property.'}</p>
-  <div class="row actions"><button class="gold" data-act="explore">Explore rankings <span>↓</span></button><a href="#${youth?'global':'method'}">${youth?'Global Liberty Index':'Why this index?'} ${icon('next')}</a></div>
+  <div class="eyebrow"><b></b> Edition ${db.edition} <span>/</span> ${rows.length} jurisdictions</div>
+  <h1>${youth?'Youth':'Global'} <br>${youth?'Rights':'Liberty'} <em>Index</em></h1>
+  <p>${youth?'Where can young people work, study, travel and live independently?':'A libertarian measure of how freely people can live, work and use their property.'}</p>
+  <div class="row actions"><button data-act="lookup">${icon('search')} Find a country</button><a href="#${youth?'method/weights':'method'}">${youth?'How it’s scored':'Why this index?'} ${icon('next')}</a></div>
   </div><div id="map">${mapHTML(metric)}</div></div></section>
   <section class="wrap section" id="rankings">
-  <div class="row heading"><h2>Rankings</h2><div class="seg" id="tabs">${['Scores','Coverage','Sensitivity'].map((s,i)=>`<button data-mode="${['rank','coverage','sensitivity'][i]}" aria-pressed="${!i}">${s}</button>`).join('')}</div><button class="quiet" data-act="csv">${icon('down')} CSV</button></div>
+  <div class="row heading"><h2 class="sr">Rankings</h2><div class="seg" id="tabs">${['Rankings','Coverage','Sensitivity'].map((s,i)=>`<button data-mode="${['rank','coverage','sensitivity'][i]}" aria-pressed="${!i}">${s}</button>`).join('')}</div><button class="quiet" data-act="csv" aria-label="Download table as CSV">${icon('down')} <span>Export</span> CSV</button></div>
   <div class="tools"><label class="search">${icon('search')}<input id="search" type="search" placeholder="Search countries" aria-label="Search countries"></label>${selectMetric(metric)}<select id="region" aria-label="Region"><option value="">All regions</option>${[...new Set(rows.map(c=>c.region))].sort().map(t=>option(t,t)).join('')}</select><button data-act="pair" id="pair">Compare</button></div>
   <div class="row hint"><span id="count" role="status"></span><span id="units"></span></div>
   <div id="note"></div><div id="results" class="scroll"></div>
-  <div class="row after"><button data-act="explore">Back to top ↑</button><a href="#data">Download the full edition →</a></div></section>`
+  <div class="row after"><button data-act="top">Back to top ↑</button><a href="#data">Download the full edition →</a></div></section>`
   $('#search').oninput=e=>{q=e.target.value;table()}
   $('#region').onchange=e=>{region=e.target.value;table()}
   $('#metric').onchange=e=>{
@@ -163,8 +167,8 @@ function table(){
   })
   shown={filtered,cols,value}
   $$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
-  $('#count').textContent=`${filtered.length} of ${rows.length} jurisdictions`
-  $('#units').textContent=`${custom&&!isAlt?'Custom · ':''}Scores /${scale(k)}${scale(k)===100?' · Other scores /10':''}   ·   — No score`
+  $('#count').textContent=`${filtered.length}${filtered.length===rows.length?'':' of '+rows.length} jurisdictions`
+  $('#units').textContent=`${custom&&!isAlt?'Custom · ':''}Scores out of ${scale(k)}${scale(k)===100?' · Others /10':''}   ·   Missing (—)`
   $('#pair').textContent=picks.length?'Compare ('+picks.length+')':'Compare'
   $('#note').innerHTML=isAlt?`<p>Published ${label(k)} scores with one alternative weighting and extreme missing-data bounds. Rank bounds let other jurisdictions move in the opposite direction. <a href="#method">How it works →</a></p>`:mode==='coverage'?'<p>Percentages show observed weight within each basket. Zero scores count as observed. A missing value contributes no weight.</p>':metric!==G&&metric!==Y?`<p>Ranking by <b>${esc(label(metric))}</b>. ${db.legal.includes(metric)||db.expression.includes(metric)?'Open a country to read the corresponding evidence.':''} <button class="inline" data-act="expand">View map ↗</button></p>`:''
   const head=['rank','country',...cols].map(x=>`<th scope="col" aria-sort="${x===sort?asc?'ascending':'descending':'none'}"><button data-sort="${x}">${x==='rank'?'Rank':x==='country'?'Jurisdiction':esc(col(x))} <span>${x===sort?asc?'↑':'↓':'↕'}</span></button></th>`).join('')
@@ -172,7 +176,7 @@ function table(){
     const r=value(c,'rank')
     return `<tr><td class="rank">${r??'—'}</td><th scope="row"><a class="country" href="#country/${c.iso3}/${youth?'youth':'global'}/${k}">${flag(c)} ${esc(c.country)}</a></th>${cols.map((x,i)=>{
       const val=value(c,x)
-      return `<td class="${i?'':'primary'}">${i?'':`<span class="meter"><i style="width:${(val??0)*100/scale(x)}%"></i></span>`}${asText(x,val)}</td>`
+      return `<td class="${i?'':'primary'}">${i?'':`<span class="meter" aria-hidden="true"><i style="width:${(val??0)*100/scale(x)}%"></i></span>`}${asText(x,val)}</td>`
     }).join('')}<td><input type="checkbox" aria-label="Compare ${esc(c.country)}" value="${c.iso3}" ${picks.includes(c.iso3)?'checked':''}></td></tr>`
   }).join('')}</tbody></table>${filtered.length?'':'<p class="empty">No matches. <button data-act="clear">Clear search and region</button></p>'}`
 }
@@ -183,10 +187,12 @@ const extras={firearms_score:['firearms_legal_score','firearms_holdings_score'],
 const globalKeys=[G,E,P,O,'firearms_score',I,X],youthKeys=[Y,C,'schooling_score','civil_capacity_score',L]
 function children(k){return k===L?db.legal:groups[k]?.[1]||extras[k]}
 function sectionsFor(cs,keys){
-  return keys.map(k=>`<section class="breakdown" id="part-${k}"><h3>${esc(label(k))}${k===E?' <small>Inputs /100</small>':''}</h3>
+  const jump=`<div class="jump row"><select aria-label="Jump to a category" id="jump">${keys.map(k=>option(k,label(k),keys[0])).join('')}</select>
+  <strong>${cs.map(c=>esc(c.iso3)).join(' / ')}</strong><button data-act="top" aria-label="Back to top" title="Back to top">↑</button></div>`
+  return jump+keys.map(k=>`<section class="breakdown" tabindex="-1" id="part-${k}"><h3>${esc(label(k))}${k===E?' <small>Inputs /100</small>':''}</h3>
   <div class="scroll"><table><thead><tr><th>Measure</th>${cs.map(c=>`<th><a href="#country/${c.iso3}/${youth?'youth':'global'}">${esc(c.country)}</a></th>`).join('')}${cs.length===2?'<th>Gap A − B</th>':''}</tr></thead><tbody>${[k,...children(k),...(cover[k]?[cover[k]]:[])].map(x=>{
     const coverage=x===cover[k],diff=cs.length===2&&cs.every(c=>valid(c[x]))?cs[0][x]-cs[1][x]:null
-    return `<tr><th scope="row">${coverage?'Weight covered':`<a href="#${youthKeys.includes(k)?'youth':'global'}/${x}">${esc(label(x))}</a>`}</th>${cs.map(c=>`<td>${asText(x,c[x])}${!coverage&&valid(rankOf(c,x))?` <small>#${rankOf(c,x)}</small>`:''}</td>`).join('')}${cs.length===2?`<td>${valid(diff)?(diff>0?'+':'')+asText(x,diff):'—'}</td>`:''}</tr>`
+    return `<tr><th scope="row">${coverage?'Weight covered':`<a href="#${youthKeys.includes(k)?'youth':'global'}/${x}">${esc(label(x))}</a>`}</th>${cs.map(c=>`<td>${!coverage&&valid(c[x])?`<span aria-hidden="true" class="track"><i style="width:${c[x]*100/scale(x)}%"></i></span>`:''}${asText(x,c[x])}${!coverage&&valid(rankOf(c,x))?` <small>#${rankOf(c,x)}</small>`:''}</td>`).join('')}${cs.length===2?`<td>${valid(diff)?(diff>0?'+':'')+asText(x,diff):'—'}</td>`:''}</tr>`
   }).join('')}</tbody></table></div></section>`).join('')
 }
 function heading(eyebrow,name,body=''){
@@ -202,8 +208,8 @@ function compare(ids){
   const cs=[...new Set(ids)].slice(0,4).map(id=>by[id])
   title('Compare jurisdictions')
   picks=cs.map(c=>c.iso3)
-  $('#main').innerHTML=heading('Country comparison','Compare jurisdictions',`<p>Choose up to four jurisdictions. Ranks refer to the full index. A gap compares the first score with the second.</p>`)+
-  `<div class="wrap section"><div class="choices">${Array.from({length:Math.min(4,Math.max(2,cs.length+1))},(_,i)=>`<div>${picker(cs[i],'select'+i)}${cs[i]?scores(cs[i]):''}</div>`).join('')}</div>
+  $('#main').innerHTML=heading('Edition '+db.edition,'Compare countries',`<p>Select up to four. Ranks are worldwide. Gaps show the first score minus the second.</p>`)+
+  `<div class="wrap section"><div class="choices">${Array.from({length:Math.min(4,Math.max(2,cs.length+1))},(_,i)=>`<div class="choice">${cs[i]?flag(cs[i],true):''}${picker(cs[i],'select'+i)}${cs[i]?scores(cs[i]):''}</div>`).join('')}</div>
   <div class="row controls"><button data-act="swap" ${cs.length<2?'disabled':''}>Swap A & B ⇄</button><button data-act="copy">${icon('link')} Copy link</button><a href="#${youth?'youth':'global'}">Rankings →</a></div>
   ${cs.length?sectionsFor(cs,youth?[...youthKeys,...globalKeys]:[...globalKeys,...youthKeys]):'<p>Or try <a href="#compare/SGP,CHE">Singapore and Switzerland</a> to compare economic freedom, immigration and conscription.</p>'}</div>`
   $$('.choices select').forEach(s=>s.onchange=()=>{
@@ -253,10 +259,10 @@ function evidence(c,r){
 async function profile(c){
   const token=generation,id=c.iso3,key=route.split('/')[3],home=youth?'youth':'global'
   title(c.country)
-  $('#main').innerHTML=heading(`<a href="#${home}">← ${youth?'Youth Rights':'Global Liberty'}</a> &nbsp; / &nbsp; ${esc(c.region)} · ${id}`,`${flag(c)} ${esc(c.country)}`,scores(c))+
+  $('#main').innerHTML=heading(`<a href="#${home}">← ${youth?'Youth Rights':'Global Liberty'}</a> &nbsp; / &nbsp; ${esc(c.region)} · ${id}`,`${flag(c,true)} ${esc(c.country)}`,scores(c))+
   `<div class="wrap section"><div class="row controls">${picker(c,'selectCountry')}<button class="dark" data-act="vs">Compare with…</button><button data-act="copy">${icon('link')} Copy link</button></div>
   <div class="row tabs">${['Breakdown','Evidence','Sensitivity'].map((v,i)=>`<button data-tab="${i}">${v}</button>`).join('')}</div>
-  <div id="break"><p>Scores out of ten, except economic inputs. A dash means no score. Select a measure to see its worldwide ranking.</p>${sectionsFor([c],youth?[...youthKeys,...globalKeys]:[...globalKeys,...youthKeys])}</div>
+  <div id="break"><p>Scores out of 10 unless marked. Select a measure for rankings.</p>${sectionsFor([c],youth?[...youthKeys,...globalKeys]:[...globalKeys,...youthKeys])}</div>
   <div id="proof" hidden>Loading sources…</div><div id="bounds" hidden><p>The following tests use published weights. Bounds assign missing inputs their minimum or maximum. They are mathematical extremes.</p>${Object.entries(scenarios).map(([k,[alt,lo,hi,p,t]])=>{
     const b=base[id]
     return `<h3>${label(k)}</h3><div class="facts"><span>Published <b>${fmt(b[k])} · #${b[p+'_rank']}</b></span><span>${t} <b>${fmt(b[alt])} · #${b[alt+'_rank']}</b></span><span>Score bounds <b>${fmt(b[lo])} – ${fmt(b[hi])}</b></span><span>Rank bounds <b>${b[p+'_best_rank']} – ${b[p+'_worst_rank']}</b></span></div>`
@@ -294,52 +300,54 @@ function inputs(c,r){
 }
 function speechCase(){
   const c=base[$('#speech-case').value]
-  $('#speech-demo').innerHTML=['publication_media','general_peaceful_expression'].map(k=>`<a href="#country/${c.iso3}/global/${k}"><span>${esc(label(k))} ↗</span><b>${fmt(c[k])}</b><span class="casebar"><i style="width:${(c[k]??0)*10}%"></i></span></a>`).join('')+`<small>Choose a score to read its assessment and sources. A dash marks missing evidence.</small>`
+  $('#speech-demo').innerHTML=['publication_media','general_peaceful_expression'].map(k=>`<a href="#country/${c.iso3}/global/${k}"><span>${esc(label(k))} ↗</span><b>${fmt(c[k])}</b><span class="casebar"><i style="width:${(c[k]??0)*10}%"></i></span></a>`).join('')+`<small>A dash marks missing evidence.</small>`
 }
 
 function method(){
   title('Methodology')
-  const intro=heading('Methodology','What counts as liberty?',`<p>Can you keep what you earn, say what you think, move where someone will hire you and refuse a demand for your labour? The Global Liberty Index measures the restrictions people face when they make those choices.</p>`)
+  const intro=heading('Methodology','What counts as liberty?',`<p>Can you keep what you earn, say what you think, move for work and refuse a demand for your labour?</p>`)
   $('#main').innerHTML=intro+`<div class="wrap reading section"><aside class="methodnav">
   <a href="#method">Why this index?</a><a href="#method/scope">Four freedoms in focus</a><a href="#method/evidence">Evidence &amp; exclusions</a><a href="#method/economy">Economic freedom</a><a href="#method/weights">Weights &amp; coverage</a><a href="#method/sources">Source comparisons</a>
   <button data-act="weights">${icon('tune')} Adjust weights</button><a href="data/METHODOLOGY.md" download>Full methodology ↓</a></aside><div>
   <h2>What the index adds</h2>
-  <p>The Global Liberty Index aims to measure freedom more comprehensively and more objectively. It covers restrictions that other indices overlook or bury in broader scores. Wherever possible, it asks which peaceful acts people can actually carry out and what happens if they try. Its standard is <strong>negative liberty</strong>, the freedom to act peacefully with your own body and property and to associate by mutual consent.</p>
-  <p>The starting points are Cato and Fraser’s <i>Human Freedom Index</i>, Fraser’s <i>Economic Freedom of the World</i> and Heritage’s <i>Index of Economic Freedom</i>. The GLI goes back to their component measures. It changes what gets counted, how much it counts and, in some cases, how the evidence is collected.</p>
+  <p>The Global Liberty Index measures <strong>negative liberty</strong>, the freedom to act peacefully with your own body and property and to associate by mutual consent.</p>
+  <p>The GLI revisits measures used by Cato, Fraser and Heritage. It covers more forms of coercion and seeks more objective evidence of each restriction in law and practice.</p>
   <h3 id="scope">Four freedoms in focus</h3>
-  <p>A person can be free to leave a country and still have nowhere they can legally work. A country can have a lightly regulated labour market and still compel military service. The GLI scores these questions separately.</p>
+
   <div class="scope">
-  <a href="#global/immigration_score"><strong>Immigration &amp; travel ↗</strong><span>Can a visitor enter, accept a job and settle? The index separates visitor access, foreign hiring and treaty rights, then includes migrant stock as a measure of actual migration.</span></a>
-  <a href="#global/firearms_score"><strong>Firearm ownership ↗</strong><span>Can a person own and carry a firearm? Legal access accounts for 80% of the score and civilian holdings for 20% when both are available.</span></a>
-  <a href="#global/conscription_score"><strong>Conscription ↗</strong><span>Can the state compel someone to serve? Fraser includes conscription under labour regulation. The GLI also scores it directly under Personal, distinguishing a dormant law from routine enforcement.</span></a>
-  <a href="#youth"><strong>Youth rights ↗</strong><span>When can young people work, control earnings, sign a lease or travel independently? The standalone Youth Rights Index supplies the same score used here.</span></a>
+  <a href="#global/immigration_score"><strong>Immigration &amp; travel</strong><span>Can you enter, work and settle abroad? The score combines visitor access, foreign hiring, treaty rights and migrant stock.</span></a>
+  <a href="#global/firearms_score"><strong>Firearm ownership</strong><span>Legal access to ownership and carry counts for 80% and civilian holdings for 20% when both are available.</span></a>
+  <a href="#global/conscription_score"><strong>Conscription</strong><span>Fraser includes conscription under labour regulation. The GLI also scores it directly, distinguishing dormant laws from routine enforcement.</span></a>
+  <a href="#youth"><strong>Youth rights</strong><span>When can young people work, control earnings or sign a lease? The Youth Rights Index supplies this score.</span></a>
   </div>
   <h3 id="evidence">What makes a score more objective?</h3>
-  <p>Consider two different questions. Can a newspaper publish without prior approval? Can an individual be punished for expressing a peaceful opinion? A country can protect the first freedom and severely restrict the second.</p>
+  <p>A newspaper can publish without prior approval while a private citizen faces punishment for an opinion. Compare the two scores and open either one to see the evidence.</p>
   <div class="example"><div class="kicker">Published scores · ${db.edition} · out of 10</div>
-  <h3>Publishing and speaking in <label for="speech-case">one jurisdiction</label></h3>
+  <h3>Publication and speech</h3>
   <select id="speech-case" aria-label="Expression example">${ordered().map(c=>option(c.iso3,c.country,'DEU')).join('')}</select>
   <div id="speech-demo" aria-live="polite"></div></div>
-  <p>The 2022 Human Freedom Index combines press casualty and imprisonment counts with broad assessments of media and expression. A count of journalists killed cannot by itself tell us whether the state punishes peaceful dissent. A broad rating of experts’ perceptions can obscure which speech triggers a penalty. The GLI replaces that composite with <a href="#global/expression_score">eight tests of speech and access to information</a>. Each scored finding links to evidence about a law or documented practice. The same test applies to a reporter and a private citizen expressing the same opinion.</p>
-  <p>Coverage varies. An unverified finding stays blank. Expert judgement still enters legal classifications and some inherited series, including V-Dem inputs to movement and the rule of law.</p>
-  <h3>Which distinctions belong in a liberty index?</h3>
-  <p><strong>Political power.</strong> An elected legislature can censor a critic as readily as an unelected one. The GLI gives no general bonus for democracy or free elections. It measures peaceful advocacy, assembly and association directly. The youth core separately records the minimum voting age.</p>
-  <p><strong>Equal treatment.</strong> A ban imposed on everyone is perfectly equal. Extending it to one more group can increase equality while reducing liberty. The GLI gives no independent credit for cultural acceptance or parity between groups. It omits the HFI Relationships category, including its same-sex relationship, divorce and inheritance indicators, and does not apply Fraser’s gender adjustment. One consequence is that a ban on consensual same-sex relationships has no dedicated score here. Such a ban restricts individual liberty in its own right.</p>
+  <p>The 2022 Human Freedom Index combines expert ratings with counts of journalists killed or jailed. Neither a death on assignment nor a perception score alone tells us which opinions carry a penalty.</p>
+  <p>The GLI uses <a href="#global/expression_score">eight tests of speech and information access</a>. Each scored finding cites a law or documented practice. Reporters and private citizens face the same test. Unverified findings stay blank. Legal classifications and some inherited series still involve expert judgement.</p>
+  <h3>Political power and equal treatment</h3>
+  <p>An elected legislature can censor a critic. The GLI scores advocacy, assembly and association directly, giving no general bonus for democracy or free elections. The youth core records voting age.</p>
+  <p>A universal ban can be perfectly equal. The GLI gives no separate credit for cultural acceptance or group parity. It leaves out Fraser’s gender adjustment and the HFI Relationships group, including divorce, inheritance and same-sex relationships. That also leaves some restrictions on consensual conduct without a dedicated score.</p>
   ${details('How three Personal measures are rebuilt',`<p><a href="#global/association_civil_society">Association</a> averages civil society entry and exit, assembly and repression. It omits the separate HFI political-party component.</p><p><a href="#global/rule_of_law">Rule of law</a> combines civil and criminal justice with V-Dem’s rule-of-law series. Procedural justice receives no separate weight.</p><p><a href="#global/movement">Movement</a> averages the available V-Dem and CLD series. Neither answers the separate question of entry and employment abroad.</p><p>Open any country’s Evidence tab to inspect the individual inputs.</p>`)}
   <h3 id="economy">Property, taxes and exchange</h3>
-  <p>Heritage weights twelve components equally. The GLI gives government spending 23% and taxation 15% of Economic. These burdens directly affect how much of the economy individuals control. The fiscal-health measure gets 8% and uses government consumption including interest payments as its preferred proxy.</p>
-  <p>Heritage includes intellectual property protection in its property-rights measure. The GLI gives no separate reward for stronger patent or copyright restrictions. Its preferred property input is Fraser’s 2C, with a 4% weight in Economic. A retained fallback can still reflect the older source.</p>
-  <p>Tax and spending scores come from Heritage. The other ten inputs use selected Fraser series where available. This keeps the underlying questions about courts, property and regulation while changing how they are scored. <a href="#country/SGP/global/economic_score">See Singapore’s twelve inputs →</a></p>
-  <h3 id="weights">How the scores fit together</h3><p>Economic freedom accounts for 45%, personal freedom for 35% and other liberties for 20%. At full coverage, the last group contributes five percentage points each for firearms and immigration and ten for youth rights. Conscription accounts for 3.5 percentage points through Personal. Expand a group to inspect its published weights.</p>
+  <p>Heritage weights twelve components equally. The GLI keeps its spending and tax measures but assigns them 23% and 15% of Economic. The remaining ten measures favour selected Fraser data. Fiscal health gets 8% and uses government consumption including interest as its preferred proxy.</p>
+  <p>Heritage rewards intellectual property protection. The GLI uses Fraser’s 2C for property rights where available, with 4% of Economic and no separate reward for stronger patents or copyright. Fallbacks can retain the older measure.</p>
+  <a href="#country/SGP/global/economic_score">See Singapore’s twelve inputs →</a>
+  <h3 id="weights">How the scores fit together</h3>
+  <div class="shares">${groups[G][1].map((k,i)=>`<a href="#global/${k}" style="flex:${defaults[G][i]}"><strong>${defaults[G][i]}%</strong>${label(k)}</a>`).join('')}</div>
+  <p>At full coverage, firearms and immigration each account for 5% of the GLI, youth rights for 10% and conscription for 3.5% through Personal.</p>
   ${Object.entries(groups).map(([k,[name,ks,ws]])=>details(name,ks.map((x,i)=>`<div class="row weightrow"><a href="#${youthKeys.includes(k)?'youth':'global'}/${x}">${x==='home_alone_score'?'Independent supervision (two equal activities)':esc(label(x))}</a><b>${short(ws[i])}%</b></div>`).join(''))).join('')}
-  <h3>Youth Rights</h3><p>The legal model covers 24 facets. It asks when young people can make a choice themselves, which conditions apply and what the law says where they live. A fixed age anchors a grade when available. Qualitative findings distinguish an independent right from a narrow exception, approval process or outright ban. Staying home alone and moving about during the day each count for half of one facet.</p>
-  <p>At least three positively weighted, scored facets are required. Otherwise the eight-input core supplies the score. The core measures work, compulsory schooling, home education, civil majority, consent, driving, alcohol purchase and voting. Open a country’s Evidence tab for ages, classifications and legal findings.</p>
-  <h3>Reading a rank</h3><p>Zero is a measured result. A dash marks a missing observation. In each group the model divides the weighted sum by the observed weight. If immigration is missing, for example, the remaining firearms and youth weights rise to one third and two thirds of Other at the standard weights. Partial geographic evidence counts only for its recorded share.</p>
-  <p>Rank is one plus the number of higher eligible scores. Ties share a rank. Global rank requires all three categories. The model keeps the underlying precision for immigration and rounds the headline scores to three decimals. Individual economic inputs use a 100-point scale.</p>
-  <p>Map colours divide available scores into six groups by relative position. Tied scores take the same colour. Small jurisdictions appear as dots. Geography follows Natural Earth, with Kosovo keyed as XKX. A grey area has no score for the selected measure.</p><h3>How sensitive is a result?</h3><p>The Sensitivity view compares the published scores with equal weights. It also shows what would happen if every missing observation in the specified baskets received zero or ten. Those endpoints describe extremes, not probabilities. The best rank compares one jurisdiction’s upper bound with everyone else’s lower bound. The worst rank reverses that test.</p>
-  <p>Sources cover different years. A documented statute, an enforcement finding and an outcome proxy can answer different questions. The evidence panels retain the dates and scope recorded in the edition.</p>
+  <h3>Youth Rights</h3><p>The legal model measures 24 facets. It uses age thresholds where available and distinguishes independent rights, exceptions, approval requirements and bans. Staying home alone and daytime movement each count for half a facet.</p>
+  <p>With fewer than three scored facets carrying positive weight, the eight-input core supplies the whole score. It covers work, compulsory schooling, home education, civil majority, consent, driving, alcohol purchase and voting.</p>
+  <h3>Reading a rank</h3><p>Zero counts. A dash marks missing data. Each group divides the weighted sum by the observed weight. Without immigration, for example, firearms and youth rights receive one third and two thirds of Other. Partial geographic evidence counts for its recorded share.</p>
+  <p>Ties share a rank. Global rank requires all three categories. Headline scores round to three decimals. Immigration ranks use the underlying precision. Economic inputs use a 100-point scale.</p>
+  ${details('Map colours and coverage','<p>Six bands show relative position among available scores. Ties share a colour. Dots locate small jurisdictions. Grey marks missing scores. Geography follows Natural Earth, with Kosovo keyed as XKX. Sources vary in date and scope.</p>')}
+  ${details('Sensitivity and rank bounds','<p>Sensitivity compares published and alternative weights. Bounds assign missing observations zero or ten. Best rank compares one jurisdiction’s upper bound with everyone else’s lower bound. Worst rank reverses the test.</p>')}
   <h3 id="sources">Source comparisons</h3>
-  <p>These are the reference editions for the comparisons above. The workbook identifies the years and sources used for each series.</p>
+  <p>The workbooks identify the source year for each series.</p>
   <ul class="refs"><li><a href="https://www.cato.org/sites/cato.org/files/2023-01/human-freedom-index-2022.pdf#page=19">Cato and Fraser, Human Freedom Index 2022</a> · Personal measures A–G</li>
   <li><a href="https://www.fraserinstitute.org/sites/default/files/2025-09/economic-freedom-of-the-world-2025-annual-report_0.pdf#page=10">Fraser, Economic Freedom of the World 2025</a> · Table 1.1, 2023 data</li>
   <li><a href="https://static.heritage.org/index/pdf/2025/2025_indexofeconomicfreedom_methodology.pdf">Heritage, 2025 methodology</a> · Property rights and component weights</li></ul>
@@ -351,14 +359,15 @@ function method(){
 function downloads(){
   title('Data & citation')
   const link=(n,t,size=db.files[n])=>`<a class="download row" href="${n===db.archive?'':'data/'}${n}" download>${esc(t)}<small>${n.split('.').pop().toUpperCase()} ${size?size>1e6?(size/1e6).toFixed(1)+' MB':Math.ceil(size/1000)+' KB':''}</small>${icon('down')}</a>`
-  $('#main').innerHTML=heading('Edition '+db.edition,'Data & citation','<p>Download the complete research edition or start with a single table. All files contain the published scores.</p>')+
-  `<div class="wrap section data"><div><h2>Research files</h2>${link(db.archive,'Complete master archive')}
+  $('#main').innerHTML=heading('Edition '+db.edition,'Data & citation','<p>Published scores, workbooks and replication files.</p>')+
+  `<div class="wrap section data"><div><h2>Research files</h2>${link(db.archive,'Complete edition',db.bytes)}
   ${Object.keys(db.files).filter(n=>n.endsWith('xlsx')).map(n=>link(n,n.includes('Global')?'Global Liberty workbook':'Youth Rights workbook')).join('')}
+  ${Object.keys(db.graphics||{}).length?`<h3>Maps for sharing</h3><div class="prints">${Object.entries(db.graphics).map(([id,path])=>`<a download href="${esc(path)}"><img loading="lazy" width="1600" height="840" src="${esc(path)}" alt="${id==='global'?'Global Liberty':'Youth Rights'} map and top five"><span>${id==='global'?'Global Liberty':'Youth Rights'} ${icon('down')}</span></a>`).join('')}</div>`:''}
   <h3>Country tables and evidence</h3>${Object.keys(db.files).filter(n=>n.startsWith('GLI')&&n.endsWith('csv')).map(n=>link(n,n.slice(4,-9).replaceAll('_',' '))).join('')}
   <h3>Documentation and replication</h3>${Object.entries({'METHODOLOGY.md':'Full methodology','REPORT.md':'Edition report','DATA_DICTIONARY.md':'Data dictionary','CHANGES.csv':'Decision log','CHANGED_VALUES.csv':'Changes by value','RIGHTS.md':'Source credits','LICENSE':'License for original material','verify.py':'Numerical verifier','SHA256SUMS.txt':'File checksums'}).map(([n,t])=>link(n,t)).join('')}</div>
   <div><h3>Cite this edition</h3><p id="citation">Global Liberty Index (${db.year}). Global Liberty Index and Youth Rights Index (Version ${db.edition}) [Data set]. https://github.com/MycroftRoark/global-liberty-index</p><button class="dark" data-act="cite">Copy citation</button>${link('CITATION.cff','Citation metadata')}
-  <h3>Verify the data</h3><p>Unzip the master. Run <code>python verify.py</code> inside the extracted directory using Python 3.10 or later. The verifier checks the files, scores, ranks, evidence joins and exports without a network connection.</p><div class="kicker">Master archive · SHA-256</div><code class="digest">${db.hash}</code>
-  <h3>Sources</h3><p>The Global Liberty Index draws on Fraser, Heritage, Cato, Free Existence, Pew, World Population Review, ILO, national legislation and other sources listed in the credits and workbooks. CC BY 4.0 covers original GLI material. Third-party material retains its own terms.</p><p><a href="https://github.com/MycroftRoark/global-liberty-index">Source code and edition history ↗</a></p></div></div>`
+  <h3>Verify the data</h3><p>Unzip the edition and run <code>python verify.py</code> with Python 3.10+ to check files, ranks, scores and sources offline.</p><div class="kicker">Master archive · SHA-256</div><code class="digest">${db.hash}</code>
+  <h3>Sources</h3><p>CC BY 4.0 covers original GLI material. Third-party material retains its own terms.</p><p><a href="https://github.com/MycroftRoark/global-liberty-index">Source code and edition history ↗</a></p></div></div>`
 }
 function dialog(t,content,cls=''){
   const d=$('#dialog');document.body.append($('#tip'));$('#tip').hidden=true
@@ -427,6 +436,11 @@ document.addEventListener('click',e=>{
   if(t.dataset.sort){asc=t.dataset.sort===sort?!asc:['rank','country'].includes(t.dataset.sort);sort=t.dataset.sort;table();$(`[data-sort="${sort}"]`).focus({preventScroll:true});return}
   if(t.dataset.mode){mode=t.dataset.mode;sort='';asc=false;table();return}
   switch(t.dataset.act){
+    case 'lookup':
+      $('#rankings').scrollIntoView()
+      $('#search').focus({preventScroll:true})
+      break
+    case 'top':window.scrollTo(0,0);break
     case 'explore':$('#rankings').scrollIntoView();break
     case 'weights':adjust();break
     case 'expand':expanded();break
@@ -447,12 +461,32 @@ document.addEventListener('click',e=>{
   }
 })
 document.addEventListener('change',e=>{
+  if(e.target.id==='jump'){
+    const area=document.getElementById('part-'+e.target.value)
+    area.focus({preventScroll:true})
+    area.scrollIntoView()
+    return
+  }
   if(!e.target.matches('input[type=checkbox]'))return
   const id=e.target.value
   if(e.target.checked&&picks.length===4){notify('Compare up to four jurisdictions.');e.target.checked=false;return}
   picks=e.target.checked?[...picks,id]:picks.filter(x=>x!==id)
   $('#pair').textContent=picks.length?'Compare ('+picks.length+')':'Compare'
 })
+// Update the section name while scrolling without rebuilding the tables.
+let pending=false
+window.addEventListener('scroll',()=>{
+  if(pending||!$('#jump'))return
+  pending=true
+  requestAnimationFrame(()=>{
+    pending=false
+    const jump=$('#jump')
+    if(!jump||jump===document.activeElement||!jump.offsetWidth)return
+    const areas=$$('.breakdown')
+    const current=areas.filter(a=>a.getBoundingClientRect().top<=95).at(-1)||areas[0]
+    if(current)jump.value=current.id.slice(5)
+  })
+},{passive:true})
 function hover(e){
   const c=by?.[e.target.dataset?.iso],tip=$('#tip')
   if(!tip)return
@@ -466,7 +500,7 @@ function hover(e){
 document.addEventListener('pointermove',hover)
 $('#dialog').addEventListener('close',()=>{const t=$('#tip');if(t){t.hidden=true;document.body.append(t)}})
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'))
-$('#weights').innerHTML=icon('tune')+' Adjust weights'
+$('#weightButton').innerHTML=icon('tune')+'<span><span>Adjust </span>weights</span>'
 $('.skip').onclick=e=>{e.preventDefault();$('#main').focus()}
 Promise.all([get('index-data.json'),get('world.json')]).then(([data,map])=>{
   db=data;world=map
@@ -478,8 +512,9 @@ Promise.all([get('index-data.json'),get('world.json')]).then(([data,map])=>{
     'Youth core':[...children(C),...children('schooling_score'),...children('civil_capacity_score')],
     'Youth legal indicators':db.legal}
   $('#version').textContent='Edition '+db.edition
-  $('#weights').onclick=adjust
+  $('#weightButton').onclick=adjust
   window.addEventListener('hashchange',render)
   render()
 }).catch(e=>{console.error(e);$('#main').innerHTML='<div class="wrap section"><h2>Could not load the edition.</h2><p>Reload this page or <a href="https://github.com/MycroftRoark/global-liberty-index">download the master on GitHub</a>.</p></div>'})
+
 
