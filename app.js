@@ -102,7 +102,7 @@ function explorer(id){
   <div class="eyebrow"><b></b> Edition ${db.edition} <span>/</span> ${rows.length} jurisdictions</div>
   <h1>${youth?'Youth':'Global'} <br>${youth?'Rights':'Liberty'} <em>Index</em></h1>
   <p>${youth?'A global ranking of young people’s legal autonomy across 24 areas of life.':'A libertarian measure of how freely people can live, work and use their property.'}</p>
-  ${youth?'<p><a href="https://youth-rights-index.jmshp.chatgpt.site/">Visit the standalone Youth Rights Index ↗</a></p>':''}
+  ${youth?'<p><a href="https://youth-rights-index.jmshp.chatgpt.site/">Standalone Youth Rights Index ↗</a> · <a href="https://doi.org/10.5281/zenodo.25167772">Cite the youth dataset</a></p>':''}
   <div class="row actions"><button data-act="lookup">${icon('search')} Find a country</button><a href="#${youth?'method/weights':'method'}">${youth?'How it’s scored':'Why this index?'} ${icon('next')}</a></div>
   </div><div id="map">${mapHTML(metric)}</div></div></section>
   <section class="wrap section" id="rankings">

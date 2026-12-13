@@ -1,8 +1,10 @@
 [![Global Liberty Index 2026.2. Map of 184 jurisdictions and five highest scores.](figures/global-2026.2.png)](https://mycroftroark.github.io/global-liberty-index/)
 
+[![DOI 10.5281/zenodo.25167710](https://zenodo.org/badge/DOI/10.5281/zenodo.25167710.svg)](https://doi.org/10.5281/zenodo.25167710)
+
 **Edition 2026.2 · 13 December 2026** · [17 evidence decisions](https://mycroftroark.github.io/global-liberty-index/data/CHANGES.csv) · [2026.1 archive on Zenodo](https://doi.org/10.5281/zenodo.25142918)
 
-[Global rankings](https://mycroftroark.github.io/global-liberty-index/) · [Youth rankings](https://youth-rights-index.jmshp.chatgpt.site/) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Methodology](https://mycroftroark.github.io/global-liberty-index/#method) · [Download 2026.2](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2.zip)
+[Global rankings](https://mycroftroark.github.io/global-liberty-index/) · [Youth rankings](https://youth-rights-index.jmshp.chatgpt.site/) · [Standalone youth dataset](https://doi.org/10.5281/zenodo.25167772) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Methodology](https://mycroftroark.github.io/global-liberty-index/#method) · [Download 2026.2](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2.zip)
 
 **How freely can people live, work and use their property?** The Global Liberty Index compares 184 jurisdictions on a libertarian standard of negative liberty. It builds on Cato, Fraser and Heritage, giving more restrictions a separate score and testing specific acts against law and practice.
 
@@ -35,7 +37,7 @@ Open a country to inspect its evidence. Coverage shows how much weight has data.
 
 ## Data and citation
 
-Global Liberty Index (2026). *Global Liberty Index and Youth Rights Index 2026* (Version 2026.2) [Data set]. https://mycroftroark.github.io/global-liberty-index/
+Global Liberty Index (2026). *Global Liberty Index and Youth Rights Index 2026* (Version 2026.2) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25167710
 
 [Methodology](https://mycroftroark.github.io/global-liberty-index/data/METHODOLOGY.md) · [Data dictionary](https://mycroftroark.github.io/global-liberty-index/data/DATA_DICTIONARY.md) · [Edition report](https://mycroftroark.github.io/global-liberty-index/data/REPORT.md) · [Citation metadata](CITATION.cff) · [Data and sources](https://mycroftroark.github.io/global-liberty-index/#data)
 
