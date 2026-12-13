@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - run: python3 build.py
       - run: node --check app.js && node test.js
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
   deploy:
@@ -33,4 +33,4 @@ jobs:
     steps:
       - name: Publish verified reader
         id: publish
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -456,7 +456,7 @@ document.addEventListener('click',e=>{
     case 'pair':go(`compare/${(picks.length?picks:youth?['TON','NZL']:['SGP','CHE']).join(',')}/${youth?'youth':'global'}`);break
     case 'swap':[picks[0],picks[1]]=[picks[1],picks[0]];go(`compare/${picks.join(',')}/${youth?'youth':'global'}`);break
     case 'vs':go(`compare/${route.split('/')[1]}/${youth?'youth':'global'}`);break
-    case 'copy':copy(location.href);break
+    case 'copy':copy(location.href.replace(/#(global|youth)$/,''));break
     case 'cite':copy($('#citation').innerText);break
     case 'fit':case 'more':case 'less':{
       const box=$('.large .canvas'),z=+box.style.getPropertyValue('--zoom')
