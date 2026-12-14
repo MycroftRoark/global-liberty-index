@@ -16,7 +16,8 @@ OUT = ROOT / '_site'
 subprocess.run([sys.executable, '-B', str(ROOT/'update.py')], cwd=ROOT, check=True)
 MASTER = ROOT/'GLI_2026.2.zip'
 OUT.mkdir(exist_ok=True)
-for asset in ('index.html','style.css','app.js','model.js','mark.svg','world.json','NOTICE.txt','sans.woff2','serif.woff2','italic.woff2'):
+for asset in ('googled4a65fb93fe30bdd.html','9d0db86936f3d0be6119ade41431331d.txt',
+              'index.html','style.css','app.js','model.js','mark.svg','world.json','NOTICE.txt','sans.woff2','serif.woff2','italic.woff2'):
     if asset.endswith(('.html','.css','.js','.txt')):
         (OUT/asset).write_text((ROOT/asset).read_text(encoding='utf8'),encoding='utf8',newline='\n')
     else:
