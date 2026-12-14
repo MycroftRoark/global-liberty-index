@@ -4,7 +4,7 @@
 
 **2026 edition · 184 jurisdictions**
 
-[Global rankings](https://mycroftroark.github.io/global-liberty-index/) · [Youth rankings](https://youth-rights-index.jmshp.chatgpt.site/) · [Standalone youth dataset](https://doi.org/10.5281/zenodo.25167772) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Methodology](https://mycroftroark.github.io/global-liberty-index/#method) · [Download 2026.2](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2.zip)
+[Global rankings](https://mycroftroark.github.io/global-liberty-index/) · [Youth rankings](https://mycroftroark.github.io/youth-rights-index/) · [Standalone youth dataset](https://doi.org/10.5281/zenodo.25167772) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Methodology](https://mycroftroark.github.io/global-liberty-index/#method) · [Download 2026.2](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2.zip)
 
 **How freely can people live, work and use their property?** The Global Liberty Index compares 184 jurisdictions on a libertarian standard of negative liberty. It builds on Cato, Fraser and Heritage, giving more restrictions a separate score and testing specific acts against law and practice.
 
@@ -15,9 +15,9 @@
 | [Immigration and travel](https://mycroftroark.github.io/global-liberty-index/#global/immigration_score) | Can someone enter, accept a job and settle in another country? | 5% |
 | [Firearm ownership](https://mycroftroark.github.io/global-liberty-index/#global/firearms_score) | How restrictive are ownership and carry laws, and how widespread is civilian ownership? | 5% |
 | [Conscription](https://mycroftroark.github.io/global-liberty-index/#global/conscription_score) | Can the state compel service, and how regularly does it do so? | 3.5% directly through Personal |
-| [Youth Rights Index](https://youth-rights-index.jmshp.chatgpt.site/) | When can young people work, control earnings, travel or live independently? | 10% |
+| [Youth Rights Index](https://mycroftroark.github.io/youth-rights-index/) | When can young people work, control earnings, travel or live independently? | 10% |
 
-The GLI weights Economic at 45%, Personal at 35% and Other liberties at 20%. Conscription also appears in Fraser’s labour series. The [Youth Rights Index](https://youth-rights-index.jmshp.chatgpt.site/) is the first global ranking devoted to young people’s legal autonomy across 24 areas of life. Its standalone score also enters the GLI.
+The GLI weights Economic at 45%, Personal at 35% and Other liberties at 20%. Conscription also appears in Fraser’s labour series. The [Youth Rights Index](https://mycroftroark.github.io/youth-rights-index/) is the first global ranking devoted to young people’s legal autonomy across 24 areas of life. Its standalone score also enters the GLI.
 
 [Global map (PNG)](figures/global-2026.2.png) · [Youth map (PNG)](figures/youth-2026.2.png)
 
