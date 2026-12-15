@@ -99,13 +99,40 @@ console.log('PASS: 184 profiles, 10 score groups, 8 rank series, 3 alternative m
 
 
 
+function checkDataset(html, root) {
+  const blocks = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+  const datasets = []
+  function visit(item) {
+    if (!item || typeof item !== 'object') return
+    if ([item['@type']].flat().includes('Dataset')) datasets.push(item)
+    Object.values(item).forEach(visit)
+  }
+  blocks.forEach(m => visit(JSON.parse(m[1])))
+  assert.equal(datasets.length, 1, 'Expected one complete Dataset. Reference related archives by DOI URL.')
+  const [d] = datasets
+  for (const key of ['name','description','identifier','version']) {
+    assert.equal(typeof d[key], 'string', 'Missing dataset '+key)
+    assert(d[key].trim(), 'Empty dataset '+key)
+  }
+  assert(d.creator?.name?.trim(), 'Missing creator name')
+  assert.match(d.license, /^https:\/\/\S+$/, 'Missing license URL')
+  assert.match(d.identifier, /^https:\/\/doi\.org\/10\./)
+  assert(d.distribution?.length, 'No downloads declared')
+  for (const {contentUrl, encodingFormat} of d.distribution) {
+    assert(contentUrl.startsWith(d.url) && encodingFormat, 'Invalid distribution '+contentUrl)
+    const file = decodeURIComponent(contentUrl.slice(d.url.length))
+    assert(file && !file.includes('..') && fs.statSync(root+'/'+file).size > 0, 'Missing download '+file)
+  }
+  return d
+}
+
 // Social crawlers and readers without scripting receive a complete, edition-specific table.
 const cff=fs.readFileSync('CITATION.cff','utf8')
 assert.equal(digest('CITATION.cff'),digest('_site/CITATION.cff'))
 const doi=cff.match(/^doi: "(.+)"$/m)?.[1]
 for(const [slug,file,key] of [['global','index.html','global'],['youth','youth.html','youth_rights']]){
   const html=fs.readFileSync('_site/'+file,'utf8')
-  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
+  const schema=checkDataset(html, '_site')
   if(doi){
     assert.equal(schema.identifier,'https://doi.org/'+doi)
     assert(html.includes(`name="citation_doi" content="${doi}"`))
