@@ -175,7 +175,7 @@ def compile_edition(folder):
              '.csv':'text/csv','.zip':'application/zip'}
     metadata={'@context':'https://schema.org','@type':'Dataset',
               'name':'Global Liberty Index and Youth Rights Index',
-              'version':edition,'url':url,
+              'version':edition,'url':url,'license':url+'data/LICENSE',
               'creator':{'@type':'Organization','name':'Global Liberty Index'},
               'description':'A libertarian measure of individual liberty, covering property, exchange, expression, migration, firearms, conscription and youth rights across 184 jurisdictions.',
               'keywords':['individual liberty','economic freedom','freedom of expression','immigration','firearms','conscription','youth rights'],
