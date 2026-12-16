@@ -1,0 +1,139 @@
+"""Static views of the published edition. No user weights or changes to source data."""
+from html import escape as esc
+from statistics import median
+from pathlib import Path
+from shutil import copyfile
+import re
+
+YRI = 'https://mycroftroark.github.io/youth-rights-index/'
+NAMES = dict(global_score='Global Liberty Index', youth_score='Youth Rights Index',
+             economic_score='Economic freedom', personal_score='Personal freedom',
+             other_score='Other liberties', expression_score='Freedom of expression and information',
+             legal_score='Youth legal autonomy', core_score='Youth core score',
+             immigration_score='Immigration and travel', firearms_score='Firearm rights',
+             fiscal_health_100='Fiscal health (interest proxy)', safety_security='Safety and security',
+             association_civil_society='Association and civil society', movement='Freedom of movement',
+             religion='Freedom of religion', majority_score='Age of majority', consent_score='Age of consent',
+             driving_score='Driving age', purchase_score='Alcohol purchase', school_years_score='Compulsory school years',
+             employment_score='Employment autonomy', homeschooling_score='Home education', voting_score='Voting autonomy',
+             firearms_legal_score='Legal access to firearms', firearms_holdings_score='Civilian holdings score',
+             immigration_ordinary_legal_baseline='Ordinary immigration baseline', immigration_legal_score='Legal immigration access')
+NOTES = dict(global_score='The published weights are 45% economic freedom, 35% personal freedom and 20% other liberties.',
+             youth_score='Legal autonomy accounts for 70% of the score. The remaining 30% comes from the core measures.',
+             legal_score='This score combines 24 facets. Supervision at home and independent daytime movement share one facet. Missing evidence reduces coverage.',
+             core_score='The core combines employment, schooling, civil capacity and voting. Age thresholds are converted to scores.',
+             personal_score='This combines rule of law, safety, movement, religion, association, expression and conscription.',
+             economic_score='This is a weighted average of the available economic inputs, rescaled from 100 points to 10.',
+             other_score='The default weights are 50% youth rights, 25% firearm rights and 25% immigration and travel.',
+             immigration_score='The default score combines legal access (80%) with migrant stock (20%).',
+             expression_score='Eight measures cover peaceful expression, from criticism of government to access to information.',
+             civil_capacity_score='The four inputs are the age of majority, the age of consent, driving age and access to alcohol purchases.',
+             schooling_score='Compulsory school years account for 85% of this score and home education for 15%.',
+             firearms_score='The index gives legal access 80% of the weight and civilian holdings 20%.')
+
+def build(out, base, data, meta, legal, expression, edition, year):
+    countries = sorted(data.values(), key=lambda c:c['country'].casefold())
+    n = len(countries)
+    groups = {
+        'Index scores':'global_score youth_score economic_score personal_score other_score expression_score immigration_score firearms_score'.split(),
+        'Economic inputs':[k for k in countries[0] if k.endswith('_100') and k!='civilian_firearms_per_100'],
+        'Personal freedom':'rule_of_law safety_security movement religion association_civil_society conscription_score'.split(),
+        'Expression and information':expression,
+        'Immigration and firearm rights':'immigration_legal_score immigration_ordinary_legal_baseline visitor_access_score foreign_hiring_score migrant_stock_score firearms_legal_score firearms_holdings_score'.split(),
+        'Youth rights':'legal_score core_score employment_score schooling_score civil_capacity_score voting_score school_years_score homeschooling_score majority_score consent_score driving_score purchase_score'.split(),
+        'Youth legal indicators':legal}
+    keys = [k for g in groups.values() for k in g]
+    young = set(groups['Youth rights']+legal+['youth_score'])
+    labels = {k:NAMES.get(k) or (meta[k][0] if k in meta else re.sub('_(100|score)$','',k).replace('_',' ').capitalize()) for k in keys}
+    slugs = {k:re.sub('_(100|score)$','',k).replace('_','-') for k in keys}
+    assert len(set(slugs.values()))==len(keys)
+    def country(c): return 'countries/'+c['iso3'].lower()+'/'
+    def indicator(k): return 'indicators/'+slugs[k]+'/'
+    def limit(k): return 100 if k.endswith('_100') else 10
+    def fmt(v): return '—' if v is None else f'{v:.3f}'
+    def coverage(c): return f'{c["weighted_legal_coverage"]:.1%}'
+    def rank(c,k): return ranks[k][c['iso3']]
+    ranks, stats = {}, {}
+    for k in keys:
+        field = k.removesuffix('_score')+'_rank'
+        values = [c[k] for c in countries if c[k] is not None]
+        assert values and min(values)>=0 and max(values)<=limit(k), k
+        stats[k] = (len(values),median(values))
+        ranks[k] = {c['iso3']:c[field] if field in c else None if c[k] is None else
+                    1+sum(v>c[k]+1e-10 for v in values) for c in countries}
+    copyfile(Path(__file__).with_name('explore.css'),out/'explore.css')
+    paths = ['', 'youth.html']
+    def link(path, text):
+        return f'<a href="{base}{path}">{esc(text)}</a>'
+    def yn(k): return 'youth' if k in young else 'global'
+    def anchor(k): return 'youth' if k=='legal_score' else slugs[k]
+    def page(path, title, desc, body):
+        paths.append(path)
+        dest = out/path/'index.html'
+        dest.parent.mkdir(exist_ok=True, parents=True)
+        url = base+path
+        head = f'<title>{esc(title)} | {year}</title><link rel="canonical" href="{url}"><meta name="description" content="{esc(desc)}">'
+        head += f'<meta property="og:title" content="{esc(title)}"><meta property="og:url" content="{url}"><meta property="og:description" content="{esc(desc)}"><meta property="og:type" content="website">'
+        dest.write_text(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{head}<link rel="icon" href="{base}mark.svg"><link rel="stylesheet" href="{base}explore.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="{base}"><img src="{base}mark.svg" width="34" height="34" alt="">Global Liberty Index</a>
+<nav>{link('countries/','Countries')}{link('indicators/','Indicators')}<a href="{YRI}">Youth Rights Index ↗</a></nav></header>
+<main id="main"><div class="kicker">Published scores &nbsp; / &nbsp; {edition}</div>{body}</main>
+<footer>{link('data/METHODOLOGY.md','Methodology')}{link('#data','Data and citation')}<a href="{YRI}#data">Youth Rights data</a>{link('data/RIGHTS.md','Sources and rights')}</footer></body></html>
+""",encoding='utf8',newline='\n')
+    def bar(v,k):
+        if v is None: return '—'
+        return f'<span class="bar"><i style="width:{100*v/limit(k):.4f}%"></i></span>{fmt(v)}'
+    def table(headers,rows):
+        return '<table><thead><tr>'+''.join(f'<th scope="col">{h}</th>' for h in headers)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table>'
+    def note(): return '<p class="note">Higher scores indicate more freedom under the published weights. A dash means no score. Ties share a rank. Ranks use the stored values before display rounding.</p>'
+    def pair(c):
+        return ''.join(f'<a href="{base}{indicator(k)}">{labels[k]}<strong>{fmt(c[k])}<small> / 10</small></strong>Rank {rank(c,k)} of {stats[k][0]}</a>' for k in keys[:2])
+    def row(c,k):
+        return f'<tr id="m-{slugs[k]}"><th scope="row">{link(indicator(k),labels[k])}</th><td>{bar(c[k],k)}</td><td>{fmt(stats[k][1])}</td><td>{rank(c,k) or "—"} / {stats[k][0]}</td></tr>'
+    def heading(group,ks):
+        return f'<h2 id="{anchor(ks[0])}">{group}</h2>'
+    def countryrow(c):
+        return f'<tr><th scope="row">{link(country(c),c["country"])}</th><td>{fmt(c["global_score"])}</td><td>{fmt(c["youth_score"])}</td><td>{coverage(c)}</td></tr>'
+    desc = f'Compare the Global Liberty Index and Youth Rights Index for {n} countries and jurisdictions. Explore scores, ranks and evidence coverage.'
+    page('countries/', 'Country profiles · Global Liberty Index and Youth Rights Index',desc,
+         f'<h1>Country profiles</h1><p>{desc} Both scores are out of 10. Coverage is the share of youth legal weight backed by evidence.</p>'+
+         table(['Jurisdiction','Global liberty','Youth rights','Coverage'], map(countryrow,countries)))
+    desc = f'Compare {len(keys)} measures across {n} jurisdictions in the Global Liberty Index and Youth Rights Index.'
+    page('indicators/', 'Indicators · Global Liberty Index and Youth Rights Index',desc,
+         f'<h1>Indicators</h1><p>{desc} Each table shows the median and the number of jurisdictions scored.</p>'+
+         ''.join(heading(g,ks)+'<ul>'+''.join('<li>'+link(indicator(k),labels[k])+'</li>' for k in ks)+'</ul>' for g,ks in groups.items()))
+    for c in countries:
+        iso, name = c['iso3'], c['country']
+        desc = f'{name} ranks {c["global_rank"]} of {n} in the Global Liberty Index and {c["youth_rank"]} of {n} in the Youth Rights Index. Compare scores and legal coverage.'
+        body = f'<h1><img src="{base}flags/{iso}.svg" alt="">{esc(name)}</h1><p>{esc(c["region"])} · {iso}</p><div class="pair">{pair(c)}</div>'
+        body += f'<nav>{link("#country/"+iso+"/global","Adjust weights and view evidence")}<a href="#youth">Youth rights ↓</a>{link("data/GLI_Global_Liberty_"+year+".csv","Global scores (CSV)")}</nav>'+note()
+        for g,ks in groups.items():
+            body += heading(g,ks)
+            if g=='Youth rights':
+                body += f'<p>{c["legal_facets_scored"]} of 24 legal facets scored · {coverage(c)} weighted coverage. <a href="{YRI}#{iso}">Open in the Youth Rights Index ↗</a></p>'
+            if g=='Youth legal indicators':
+                body += '<p>Supervision at home and independent daytime movement share one facet.</p>'
+            body += table(['Measure',f'Score / {limit(ks[0])}','Median','Rank / scored'],(row(c,k) for k in ks))
+        page(country(c),name+' · Global Liberty Index and Youth Rights Index',desc,body)
+    for g,ks in groups.items():
+        for k in ks:
+            label, high = labels[k], limit(k)
+            count, mid = stats[k]
+            index = 'Youth Rights Index' if k in young else 'Global Liberty Index'
+            desc = f'{label} scores and ranks for {count} jurisdictions in the {year} {index}. The median score is {fmt(mid)} out of {high}.'
+            rule = NOTES.get(k) or (meta[k][2] if k in legal else '')
+            body = f'<h1>{esc(label)}</h1><p>{esc(g)} · {index}</p>'
+            if rule: body += '<p>'+esc(rule)+'</p>'
+            body += f'<div class="pair"><div>Jurisdictions scored<strong>{count}<small> / {n}</small></strong></div><div>Median score<strong>{fmt(mid)}<small> / {high}</small></strong></div></div>'
+            file = 'Youth_Rights' if k in young else 'Expression' if k in expression else 'Global_Liberty'
+            if k in {'school_years_score','majority_score','consent_score','driving_score','purchase_score'}: file = 'Youth_Core'
+            body += '<nav>'+link('#'+yn(k)+'/'+k,'Interactive map and weights')+link('data/GLI_'+file+'_'+year+'.csv','Source table (CSV)')+link('indicators/#'+anchor(ks[0]),'Related measures')+'</nav>'+note()
+            if k in young: body+='<p class="note">These are index scores. Age and duration thresholds have been converted to points.</p>'
+            ordered = sorted(countries,key=lambda c:rank(c,k) or n+1)
+            body += table(['Jurisdiction','Rank',f'Score / {high}'],(f'<tr><th scope="row">{link(country(c)+"#m-"+slugs[k],c["country"])}</th><td>{rank(c,k) or "—"}</td><td>{bar(c[k],k)}</td></tr>' for c in ordered))
+            page(indicator(k),label+' rankings · '+index,desc,body)
+    assert len(set(paths))==len(paths)
+    xml = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{base}{p}</loc></url>\n' for p in paths)+'</urlset>\n'
+    (out/'sitemap.xml').write_text(xml,encoding='utf8',newline='\n')

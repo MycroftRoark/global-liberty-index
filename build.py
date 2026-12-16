@@ -230,8 +230,8 @@ def compile_edition(folder):
         content=html.replace('<!-- edition metadata -->','\n'.join(tags))
         content=content.replace('<!-- published rankings -->',fallback)
         (OUT/(path or 'index.html')).write_text(content,encoding='utf8',newline='\n')
-    (OUT/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        f'<url><loc>{url}</loc></url><url><loc>{url}youth.html</loc></url></urlset>',encoding='utf8')
+    import explore
+    explore.build(OUT,url,data,meta,legal,expression,edition,year)
     for name in files:
         shutil.copyfile(folder/name,OUT/'data'/name)
     print('Built',edition,len(data),'profiles and',sum(len(i['y']) for i in info.values()),'youth source records')

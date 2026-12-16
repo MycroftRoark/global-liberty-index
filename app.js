@@ -264,7 +264,7 @@ async function profile(c){
   const token=generation,id=c.iso3,key=route.split('/')[3],home=youth?'youth':'global'
   title(c.country)
   $('#main').innerHTML=heading(`<a href="#${home}">← ${youth?'Youth Rights':'Global Liberty'}</a> &nbsp; / &nbsp; ${esc(c.region)} · ${id}`,`${flag(c,true)} ${esc(c.country)}`,scores(c))+
-  `<div class="wrap section"><div class="row controls">${picker(c,'selectCountry')}<button class="dark" data-act="vs">Compare with…</button><button data-act="copy">${icon('link')} Copy link</button></div>
+  `<div class="wrap section"><div class="row controls">${picker(c,'selectCountry')}<a href="countries/${id.toLowerCase()}/">Published profile</a><button class="dark" data-act="vs">Compare with…</button><button data-act="copy">${icon('link')} Copy link</button></div>
   <div class="row tabs">${['Breakdown','Evidence','Sensitivity'].map((v,i)=>`<button data-tab="${i}">${v}</button>`).join('')}</div>
   <div id="break"><p>Scores out of 10 unless marked. Select a measure for rankings.</p>${sectionsFor([c],youth?[...youthKeys,...globalKeys]:[...globalKeys,...youthKeys])}</div>
   <div id="proof" hidden>Loading sources…</div><div id="bounds" hidden><p>The following tests use published weights. Bounds assign missing inputs their minimum or maximum. They are mathematical extremes.</p>${Object.entries(scenarios).map(([k,[alt,lo,hi,p,t]])=>{
