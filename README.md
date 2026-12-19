@@ -35,6 +35,38 @@ The GLI weights Economic at 45%, Personal at 35% and Other liberties at 20%. Con
 
 Open a country to inspect its evidence. Coverage shows how much weight has data. Sensitivity shows alternative rankings. Custom weights travel with the URL.
 
+## How much does the top ten depend on the weights?
+
+Seven jurisdictions stay in the top ten when Economic, Personal and Other each receive one third of the weight. Luxembourg, Malta and Canada enter. Taiwan, Mauritius and Albania leave. Ireland ranks first under both sets of weights. The underlying observations are the same.
+
+<details>
+<summary>Reproduce the comparison with two CSV files and Python</summary>
+
+Download the [global scores](https://mycroftroark.github.io/global-liberty-index/data/GLI_Global_Liberty_2026.csv) and [sensitivity results](https://mycroftroark.github.io/global-liberty-index/data/GLI_Sensitivity_2026.csv) from the same edition. For the exact 2026.2 files, use the [archived release](https://doi.org/10.5281/zenodo.25167710). Run this in the directory containing the CSV files. The rows are in different orders, so match them by `iso3`.
+
+```python
+import csv
+from pathlib import Path
+
+def ranks(filename, field):
+    with Path(filename).open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    result = {r["iso3"]: int(r[field]) for r in rows}
+    assert len(result) == len(rows) == 184
+    return result
+
+base = ranks("GLI_Global_Liberty_2026.csv", "global_rank")
+equal = ranks("GLI_Sensitivity_2026.csv", "global_equal_categories_rank")
+assert base.keys() == equal.keys()
+for key in sorted(base, key=equal.get):
+    if (base[key] <= 10) != (equal[key] <= 10):
+        print(key, base[key], equal[key])
+```
+
+The columns are the jurisdiction code, published rank and equal-weight rank. The script prints only jurisdictions crossing the tenth-place boundary.
+
+</details>
+
 ## Data and citation
 
 Global Liberty Index (2026). *Global Liberty Index and Youth Rights Index 2026* (Version 2026.2) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25167710
