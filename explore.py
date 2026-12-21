@@ -62,7 +62,7 @@ def build(out, base, data, meta, legal, expression, edition, year):
         ranks[k] = {c['iso3']:c[field] if field in c else None if c[k] is None else
                     1+sum(v>c[k]+1e-10 for v in values) for c in countries}
     copyfile(Path(__file__).with_name('explore.css'),out/'explore.css')
-    paths = ['', 'youth.html']
+    paths = ['', 'youth.html', 'weight-map.html']
     def link(path, text):
         return f'<a href="{base}{path}">{esc(text)}</a>'
     def yn(k): return 'youth' if k in young else 'global'

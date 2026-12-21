@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which countries can rank first? | Global Liberty Index</title>
+<meta name="description" content="Test 5,151 combinations of Economic, Personal and Other weights. Explore each jurisdiction’s ranking, ties and the smallest change that can alter the lead.">
+<link rel="canonical" href="https://mycroftroark.github.io/global-liberty-index/weight-map.html">
+<link rel="icon" href="mark.svg">
+<style>
+@font-face{font-family:DM;src:url(sans.woff2);font-display:swap}@font-face{font-family:Source;src:url(serif.woff2);font-display:swap}
+*{box-sizing:border-box}body{margin:auto;padding:0 4vw;max-width:1400px;background:#faf9f5;color:#142941;font:16px/1.5 DM,Arial,sans-serif;font-variant-numeric:tabular-nums;--line:#ccd4d4;--mut:#465c70;--main:#1545af}
+nav,footer,.line,.tools,.options{display:flex;flex-wrap:wrap;gap:12px;align-items:center}nav{padding:18px 0;border-bottom:1px solid var(--line);gap:20px}a{color:var(--main);text-underline-offset:4px}nav a{text-decoration:none;font-size:14px}nav a:first-child{display:flex;align-items:center;gap:9px;color:inherit;margin-right:auto;font-size:17px}a:hover{text-decoration:underline}header{margin:30px 0 22px}h1,h2,h3,p,figure{margin:0}h1,h2{font:500 clamp(39px,4.7vw,68px)/1.04 Source,Georgia,serif;letter-spacing:-.04em;margin:10px 0}
+h2{font-size:33px}h3{font-size:18px}p{max-width:84ch;color:var(--mut)}small,.k{display:block;font:600 11.5px/1.5 DM,Arial,sans-serif;color:#214799;letter-spacing:.1em;text-transform:uppercase}
+button,input,select{font:inherit;color:inherit;max-width:100%}button,select{background:white;border:1px solid #b7c5cd;padding:8px 12px;border-radius:6px;cursor:pointer;font-size:14px}
+button:hover{border-color:#3865a7;background:#ecf2fc}button[aria-pressed=true],button.primary{background:#153668;color:white;border-color:#153668}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c17822;outline-offset:3px}
+.layout{display:grid;grid-template-columns:1.36fr 1fr;gap:26px;align-items:start}aside{min-width:0;border:1px solid #c7cfd1;border-radius:12px;padding:21px;background:white}
+#triangle{width:100%;display:block;cursor:crosshair;aspect-ratio:640/483;touch-action:manipulation}#legend{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;min-height:34px}#legend button{padding:4px 7px;font-size:13px;border-color:transparent;background:transparent}#legend button:hover{background:#e3e8ed}
+i{display:inline-block;height:12px;width:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}.tools{justify-content:center;gap:5px}.tools button{font-size:13px}
+#summary{margin:13px 0;font-size:14px;color:var(--mut)}#pick{width:100%;margin:6px 0;font-size:16px}#range{display:grid;grid-template-columns:repeat(3,1fr);padding:13px 0;gap:9px;border-bottom:1px solid var(--line)}#range span{font-size:13px;color:var(--mut)}#range b{color:#142941;display:block;font:500 30px Source,Georgia}
+#nearest{padding:13px 0 16px}.line{justify-content:space-between}#inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+#inputs label{font-size:13px;color:var(--mut)}#inputs input{width:100%;display:block;border:1px solid var(--line);border-radius:6px;padding:6px;color:#132e50;font-size:17px;background:#f8f9fb}
+.help,figcaption,footer{font-size:13px;color:var(--mut);line-height:1.5}figcaption{margin:9px auto;max-width:75ch}#outcome{padding:12px 0;font-size:14px}#outcome b{color:var(--main)}
+#row1{font-size:15px}#nearest button,.small{font-size:13px;padding:6px 9px}section{border-top:1px solid var(--line);margin-top:25px;padding:22px 0 0}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;margin-top:12px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);font-weight:400}th{color:var(--mut);font-size:13px}td:first-child,th:first-child{text-align:left}td button{border:0;background:none;padding:4px;color:#164399;text-align:left}tr.current{background:#e3edf9}details{margin:20px 0}summary{cursor:pointer;color:#134796}details p{margin:9px 0;font-size:14px}footer{padding:14px 0 24px;border-top:1px solid var(--line)}[hidden]{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:1fr;gap:8px}#triangle{max-width:595px;margin:auto}aside{padding:16px}nav{gap:10px}nav a:first-child{flex-basis:100%}header{margin-top:19px}.tools{justify-content:start}}
+@media(max-width:545px){body{font-size:15px}button,select,#legend button,.tools button{padding:6px;font-size:12px}h2{font-size:28px}#range b{font-size:25px}#range span,.help{font-size:12px}td,th{font-size:12px;padding:6px 3px}td button{font-size:12px;padding:4px 2px}nav a{font-size:13px}.optional{display:none}#legend{gap:2px}#inputs label{font-size:12px}}
+</style></head>
+<body>
+<nav><a href="./"><img src="mark.svg" width="34" alt=""><b>Global Liberty Index</b></a><a href="./#global">Rankings</a><a href="countries/">Country profiles</a><a href="./#method">Method</a><a href="./#data">Downloads</a></nav>
+<header><small>2026.2 &nbsp; / &nbsp; Sensitivity to weights</small>
+<h1>Who can rank first?</h1><p>Give the three categories 100 points to divide. Each dot represents one possible allocation in whole points. Pick a dot to see the rankings, or choose a jurisdiction to see where it does best.</p>
+</header><p id="load" role="status">Checking the published scores…</p>
+<main hidden>
+<div class="layout"><figure>
+<div class="tools"><button id="leaders" aria-pressed="true">Who leads?</button><button id="focus" aria-pressed="false">Rank of selection</button><button id="reset">Published weights</button></div>
+<canvas width="1536" height="1159" id="triangle" role="img" aria-label="Weight triangle. Economic at the top, Personal at lower left and Other at lower right. Use the numeric controls for the same selections."></canvas>
+<div id="legend"></div><figcaption id="key"></figcaption>
+</figure>
+<aside>
+<label class="k" for="pick">Explore a jurisdiction</label>
+<select id="pick"></select>
+<div id="range"></div>
+<div id="nearest"></div>
+<div class="line"><b id="row1">Current weights (%)</b><button id="link" class="small">Copy link</button></div>
+<form id="form"><div id="inputs"><label>Economic<input type="number" step="1" min="0" max="100" id="e" required></label><label>Personal<input type="number" step="1" min="0" max="100" id="p" required></label><label>Other<input type="number" step="1" min="0" max="100" id="o" required></label></div>
+<div class="line"><button class="primary">Apply weights</button><a id="full" class="help" href="./">Full ranking ↗</a></div><p role="alert" id="err"></p></form>
+<div id="outcome" role="status"></div>
+<div class="help">Other includes firearms, immigration and youth rights. All lower-level weights stay fixed. A tie shares the higher rank.</div>
+</aside></div>
+<section><div class="line"><h2 id="heading">Across all 5,151 splits</h2><button id="csv">Download summary CSV</button></div>
+<p id="summary"></p>
+<div class="line"><div class="options"><button id="winners" aria-pressed="true">Leaders</button><button id="all" aria-pressed="false">All jurisdictions</button></div><button id="detail">Download selected ranks</button></div>
+<table><thead><tr><th>Jurisdiction</th><th>Current rank</th><th class="optional">Best</th><th class="optional">Worst</th><th>Top ten</th><th>First or tied</th><th>First alone</th></tr></thead><tbody id="body"></tbody></table>
+</section>
+<details open><summary>How to interpret the experiment</summary>
+<p>All three weights can be zero individually and must total 100. For each economic weight from 0 through 100, there are 101 minus that weight possible personal weights. The remaining points go to Other. This gives 5,151 splits, including all three corners. It excludes fractional splits and changes within categories.</p>
+<p>Each score is a weighted mean of the three category scores from the 2026.2 release. The calculation uses integer thousandths and rounds the final value to three decimals, half up. A jurisdiction’s rank is one plus the number of strictly higher rounded scores. We check all 184 published scores and ranks at 45%, 35%, 20% before showing results.</p>
+<p>Moving a point means subtracting it from one category and adding it to another. Distance is half the sum of the absolute changes from the published weights. The buttons show one nearest example when several qualify.</p>
+<p>Counts describe this grid. They are not probabilities, surveys of values or confidence intervals. Coverage and the original scoring rules still matter. At a tie the map uses a separate colour. The table credits every co-leader.</p>
+</details>
+<footer><a href="https://doi.org/10.5281/zenodo.25167710">Archived edition</a><a href="data/GLI_Global_Liberty_2026.csv">Source CSV</a><a href="data/METHODOLOGY.md">Scoring rules</a><a href="NOTICE.txt">Attribution</a><span>Global Liberty Index 2026.2</span></footer>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), tags=['e','p','o'], inputs=tags.map($),ctx=$('triangle').getContext('2d')
+const colors=['#174e9c','#d36b38','#448173','#9a5090','#c39a29','#548ccf','#77412d','#697324','#4c3c83','#177687'],bands=[1,5,10,25,50,100,184],shades=['#162e55','#1359a0','#14807b','#93bcb0','#e3cd97','#d89369','#9c4a40']
+let D,grid=[],stats,ordered,pal,showAll=false,byRank=false,which=0,point,baseline,at=new Map(),tieCount=0,flip
+const fmt=x=>x.toLocaleString('en-US'),dist=w=>w.reduce((s,x,j)=>s+Math.abs(x-[45,35,20][j]),0)/2
+const check=v=>{if(!v)throw Error('Unexpected data')}
+function compute(raw){
+ check(raw.edition==='2026.2'&&raw.countries.length===184)
+ const get=(row,k)=>row[raw.fields.indexOf(k)]
+ D=raw.countries.map(r=>{
+  let n=get(r,'country'),id=get(r,'iso3'),x=['economic','personal','other'].map(k=>get(r,k+'_score'))
+  check(x.every(a=>Number.isFinite(a)&&a>=0&&a<=10&&Math.abs(1000*a-Math.round(1000*a))<1e-7)&&!/[<>&"]/.test(n)&&/^[A-Z0-9]{3}$/.test(id))
+  return {n,id,x:x.map(v=>Math.round(1000*v)),y:get(r,'global_score'),r:get(r,'global_rank')}
+ })
+ let ids=D.map((_,j)=>j)
+ stats=D.map((d,j)=>({j,best:185,worst:0,top:0,first:0,solo:0,near:151}))
+ for(let e=0;e<=100;e++)for(let p=0;p<=100-e;p++){
+  const o=100-e-p,w=[e,p,o],d=dist(w),s=D.map(({x})=>Math.floor((e*x[0]+p*x[1]+o*x[2]+50)/100))
+  ids.sort((a,b)=>s[b]-s[a]||a-b)
+  let r=new Uint8Array(D.length),win=[]
+  for(let k=0;k<ids.length;k++){
+   const i=ids[k],v=stats[i]
+   r[i]=k&&s[i]===s[ids[k-1]]?r[ids[k-1]]:k+1
+   if(r[i]===1){v.first++;win.push(i)}
+   if(r[i]<=10)v.top++
+   if(r[i]<v.best||(r[i]===v.best&&d<v.near)){v.best=r[i];v.near=d;v.example=grid.length}
+   v.worst=Math.max(v.worst,r[i])
+  }
+  if(win.length>1)tieCount++;else stats[win[0]].solo++
+  const ix=grid.length
+  if(!d)baseline=ix
+  at.set(w.join('-'),ix);grid.push({w,d,r,win,s,x:65+5.1*(o+e/2),y:439-3.99*e})
+ }
+ check(D.every((z,i)=>grid[baseline].r[i]===z.r&&grid[baseline].s[i]===Math.round(z.y*1000)))
+ ordered=stats.filter(t=>t.first).sort((a,b)=>b.first-a.first)
+ pal=new Map(ordered.map((v,i)=>[v.j,colors[i%colors.length]]))
+ const champ=grid[baseline].win[0]
+ flip=grid.reduce((k,g,j)=>!g.win.includes(champ)&&(k==null||g.d<grid[k].d)?j:k,null)
+ check(flip!=null)
+}
+function init(raw){
+ compute(raw)
+ D.map((d,j)=>({...d,j})).sort((a,b)=>a.n.localeCompare(b.n,'en')).forEach(d=>$('pick').add(new Option(d.n+' ('+d.id+')',d.j)))
+ $('summary').textContent=ordered.length+' jurisdictions reach first place, counting ties. '+stats.filter(t=>t.top).length+' reach the top ten. '+(stats.some(t=>t.top===grid.length)?'At least one stays there throughout.':'None stays there at every split.')+' There are '+tieCount+' splits with a tie for first.'
+ $('load').hidden=true;document.querySelector('main').hidden=false
+ restore()
+}
+function restore(){
+ const a=location.hash.slice(1).split('/'),j=D.findIndex(x=>x.id===a[0]);which=j<0?grid[baseline].win[0]:j;point=at.get(a[1])??baseline;byRank=a[2]==='rank';render()
+}
+function draw(){
+ const c=ctx;c.setTransform(c.canvas.width/640,0,0,c.canvas.height/483,0,0);c.clearRect(0,0,640,483)
+ for(let v of grid){
+  c.fillStyle=byRank?shades[bands.findIndex(b=>b>=v.r[which])]:v.win.length>1?'#16191f':pal.get(v.win[0])
+  c.beginPath();c.arc(v.x,v.y,2.31,0,6.29);c.fill()
+ }
+ const a=grid[point];c.lineWidth=6;c.strokeStyle='#fff';c.beginPath();c.arc(a.x,a.y,9,0,Math.PI*2);c.stroke();c.lineWidth=2.6;c.strokeStyle='#101e35';c.stroke()
+ c.fillStyle='#122845';c.font='bold 19px DM,Arial';c.textAlign='center';c.fillText('Economic',320,21);c.textAlign='left';c.fillText('Personal',22,473);c.textAlign='right';c.fillText('Other',612,473)
+ $('legend').innerHTML=byRank?bands.map((v,j)=>'<span><i style="background:'+shades[j]+'"></i>'+(j?(bands[j-1]+1)+'–'+v:'1')+'</span>').join(' '):ordered.map(t=>'<button data-j="'+t.j+'"><i style="background:'+pal.get(t.j)+'"></i>'+D[t.j].n+'</button>').join('')+'<span><i style="background:#16191f"></i>Tie</span>'
+ $('key').textContent=(byRank?'Each dot shows the rank of '+D[which].n+'.':'Choose a name in the legend to see that jurisdiction’s rank across the grid.')+' Select near a corner to concentrate weight in that category. The ring shows the selected allocation.'
+}
+function render(){
+ let v=grid[point],a=D[which],z=stats[which]
+ $('pick').value=which;inputs.forEach((el,j)=>el.value=v.w[j]);$('err').textContent=''
+ $('range').innerHTML=[['Best rank',z.best],['Worst rank',z.worst],['Top ten',fmt(z.top)]].map(([l,x])=>'<span>'+l+'<b>'+x+'</b></span>').join('')
+ $('nearest').innerHTML='<p class="help">'+a.n+' ranks first or ties for first in '+fmt(z.first)+' of 5,151 splits.</p><div class="options" style="margin-top:8px"><button id="best">Best rank · move '+z.near+' pts</button><button id="change">Change the leader · '+grid[flip].d+' pts</button></div>'
+ $('best').onclick=()=>{point=z.example;byRank=true;render()}
+ $('change').onclick=()=>{point=flip;byRank=false;render()}
+ $('outcome').innerHTML='<b>'+a.n+' ranks '+v.r[which]+' of 184</b> with '+(v.s[which]/1000).toFixed(3)+'.<br>First place · '+v.win.map(i=>D[i].n).join(', ')+' ('+(v.s[v.win[0]]/1000).toFixed(3)+').<br>'+v.d+' weight points moved from the published split.'
+ $('full').href='./#global?w='+encodeURIComponent(JSON.stringify({global_score:v.w}))
+ for(let [k,b] of [['leaders',!byRank],['focus',byRank],['all',showAll],['winners',!showAll]])$(k).setAttribute('aria-pressed',b)
+ $('focus').textContent='Rank of '+a.id
+ $('body').innerHTML=(showAll?[...stats].sort((a,b)=>v.r[a.j]-v.r[b.j]||a.j-b.j):ordered).map(t=>'<tr class="'+(t.j===which?'current':'')+'"><td><button data-j="'+t.j+'">'+D[t.j].n+'</button></td><td>'+v.r[t.j]+'</td><td class="optional">'+t.best+'</td><td class="optional">'+t.worst+'</td><td>'+fmt(t.top)+'</td><td>'+fmt(t.first)+'</td><td>'+fmt(t.solo)+'</td></tr>').join('')
+ $('detail').textContent='Download '+a.id+' ranks'
+ history.replaceState(null,'','#'+a.id+'/'+v.w.join('-')+(byRank?'/rank':''))
+ $('link').textContent='Copy link';draw()
+}
+$('triangle').onclick=e=>{
+ let rect=e.target.getBoundingClientRect(),x=(e.clientX-rect.left)*640/rect.width,y=(e.clientY-rect.top)*483/rect.height
+ let best=Infinity,k;grid.forEach((v,i)=>{let d=(x-v.x)**2+(y-v.y)**2;if(d<best){best=d;k=i}})
+ if(best<400){point=k;render()}
+}
+$('form').onsubmit=e=>{e.preventDefault();let j=at.get(inputs.map(el=>Number(el.value)).join('-'));if(j===undefined){$('err').textContent='Use three whole numbers that total 100.';return}point=j;render()}
+$('reset').onclick=()=>{point=baseline;render()}
+$('pick').onchange=e=>{which=+e.target.value;byRank=true;render()}
+$('body').onclick=$('legend').onclick=e=>{let b=e.target.closest('button');if(b){which=+b.dataset.j;byRank=true;render();$('leaders').scrollIntoView({block:'start'})}}
+$('leaders').onclick=()=>{byRank=false;render()};$('focus').onclick=()=>{byRank=true;render()}
+$('all').onclick=()=>{showAll=true;render()};$('winners').onclick=()=>{showAll=false;render()}
+$('link').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('link').textContent='Copied'}catch{$('link').textContent='Use address bar'}}
+window.onhashchange=restore
+function csv(name,rows){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));a.download='GLI-2026.2-'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('csv').onclick=()=>csv('weights',[['iso3','published_rank','best','worst','top_ten','first_including_ties','sole_first','points_to_best','example_economic','example_personal','example_other'],...stats.map(z=>[D[z.j].id,D[z.j].r,z.best,z.worst,z.top,z.first,z.solo,z.near,...grid[z.example].w])])
+$('detail').onclick=()=>csv(D[which].id,[['iso3','economic','personal','other','score','rank','first_place_codes'],...grid.map(z=>[D[which].id,...z.w,(z.s[which]/1000).toFixed(3),z.r[which],z.win.map(j=>D[j].id).join(' ')])])
+fetch('index-data.json').then(r=>r.json()).then(init).catch(()=>{$('load').hidden=false;$('load').textContent='Could not verify the 2026.2 data. Try reloading or open Rankings.'})
+</script></body></html>
