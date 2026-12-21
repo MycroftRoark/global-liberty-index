@@ -29,6 +29,17 @@ thead th{background:#f6f8fb;font-size:.85em;font-weight:700;color:#435570}
 thead th:not(:first-child){text-align:right}
 td{white-space:nowrap}
 tbody tr:hover,tr:target{background:#eef4ff}
+#lookup:not([hidden]){display:flex;align-items:end;gap:.8rem;flex-wrap:wrap;margin:1.5rem 0;font-size:.9rem}
+#lookup label{font-weight:600;max-width:100%}
+#lookup input,#lookup select,#lookup button{display:block;margin-top:.3rem;padding:.55rem .7rem;border:1px solid #8797af;border-radius:.35rem;font:400 1rem DM,Arial,sans-serif;background:white;color:#131e34;max-width:100%}
+#lookup button{background:#eef4ff;color:#153f95;cursor:pointer}
+#matches{align-self:end;padding-bottom:.6rem;color:#435570}
+.code{display:inline-block;color:#435570;font-size:.8em;letter-spacing:.04em;text-decoration:underline;padding:.2em}
+td.classification,table:has(.classification) thead th:nth-child(2){text-align:left}
+td.classification{white-space:normal;overflow-wrap:anywhere;width:40%;line-height:1.55}
+.classification summary{color:#1645af;cursor:pointer;font-weight:500}
+.classification small{font-size:.9em}
+.classification details[open] summary{margin-bottom:.5rem}
 :target{scroll-margin-top:24px}
 .bar{display:inline-block;width:clamp(55px,12vw,135px);margin-right:14px;background:#e5ebf4;height:.46rem;vertical-align:middle}
 i{display:block;height:100%;background:#2258b0}
@@ -39,4 +50,4 @@ li{padding:.6rem 0;border-bottom:1px solid #dce1e8}
  th{overflow-wrap:anywhere}.pair,nav{font-size:.86rem}nav{gap:.55rem .9rem}ul{display:block}
  .kicker{margin-top:2rem}small{font-size:.8rem}
 }
-@media print{header,nav,footer,.bar{display:none}tr,h2{break-inside:avoid}h2{break-after:avoid}a{color:inherit;text-decoration:none}}
+@media print{header,nav,footer,.bar,#lookup:not([hidden]){display:none}tr,h2{break-inside:avoid}h2{break-after:avoid}a{color:inherit;text-decoration:none}}

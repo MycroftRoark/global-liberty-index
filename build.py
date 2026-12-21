@@ -231,7 +231,8 @@ def compile_edition(folder):
         content=content.replace('<!-- published rankings -->',fallback)
         (OUT/(path or 'index.html')).write_text(content,encoding='utf8',newline='\n')
     import explore
-    explore.build(OUT,url,data,meta,legal,expression,edition,year)
+    explore.build(OUT,url,data,meta,legal,expression,edition,year,
+                  {iso: rec['home'] for iso,rec in info.items()})
     for name in files:
         shutil.copyfile(folder/name,OUT/'data'/name)
     print('Built',edition,len(data),'profiles and',sum(len(i['y']) for i in info.values()),'youth source records')

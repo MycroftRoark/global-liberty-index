@@ -3,7 +3,9 @@ from html import escape as esc
 from statistics import median
 from pathlib import Path
 from shutil import copyfile
+import csv
 import re
+from urllib.parse import urlsplit
 
 YRI = 'https://mycroftroark.github.io/youth-rights-index/'
 NAMES = dict(global_score='Global Liberty Index', youth_score='Youth Rights Index',
@@ -31,7 +33,7 @@ NOTES = dict(global_score='The published weights are 45% economic freedom, 35% p
              schooling_score='Compulsory school years account for 85% of this score and home education for 15%.',
              firearms_score='The index gives legal access 80% of the weight and civilian holdings 20%.')
 
-def build(out, base, data, meta, legal, expression, edition, year):
+def build(out, base, data, meta, legal, expression, edition, year, home):
     countries = sorted(data.values(), key=lambda c:c['country'].casefold())
     n = len(countries)
     groups = {
@@ -62,6 +64,11 @@ def build(out, base, data, meta, legal, expression, edition, year):
         ranks[k] = {c['iso3']:c[field] if field in c else None if c[k] is None else
                     1+sum(v>c[k]+1e-10 for v in values) for c in countries}
     copyfile(Path(__file__).with_name('explore.css'),out/'explore.css')
+    copyfile(Path(__file__).with_name('lookup.js'),out/'lookup.js')
+    assert set(home)==set(data)
+    categories = {'Freely permitted':10,'Regulated':5,'Exceptional':2,'Prohibited':0,'Unknown':None}
+    for iso,h in home.items():
+        assert categories[h['homeschooling_category']]==h['homeschooling_score']==data[iso]['homeschooling_score']
     paths = ['', 'youth.html', 'weight-map.html']
     def link(path, text):
         return f'<a href="{base}{path}">{esc(text)}</a>'
@@ -87,19 +94,64 @@ def build(out, base, data, meta, legal, expression, edition, year):
         return f'<span class="bar"><i style="width:{100*v/limit(k):.4f}%"></i></span>{fmt(v)}'
     def table(headers,rows):
         return '<table><thead><tr>'+''.join(f'<th scope="col">{h}</th>' for h in headers)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table>'
+    def lookup(with_categories=False):
+        choices = ''
+        if with_categories:
+            options = ''.join(f'<option>{cat}</option>' for cat in categories)
+            choices = f'<label>Home education<select id="category"><option value="">All categories</option>{options}</select></label>'
+        return (f'<div id="lookup" hidden><label>Find a jurisdiction<input id="find" type="search" placeholder="Name or country code" autocomplete="off"></label>'
+                f'{choices}<button type="button" id="reset">Clear</button><output id="matches" aria-live="polite"></output></div>'
+                f'<script defer src="{base}lookup.js"></script>')
+    def place(c,href):
+        iso=c['iso3']
+        return (f'<tr id="{iso}"><th scope="row">{link(href,c["country"])} '
+                f'<a class="code" href="#{iso}" aria-label="Link to {esc(c["country"])} in this table" title="Link to this row">{iso}</a></th>')
+    def classification(iso):
+        h=home[iso]
+        category=h['homeschooling_category']
+        note=h['source_note']
+        if not note or note=='Unknown':
+            note=h['review_finding'] or 'Insufficient evidence to classify.'
+        sources=[]
+        note=esc(note)
+        for u in (h['source_urls'] or '').split(' | '):
+            if not u:
+                continue
+            uri=urlsplit(u)
+            if uri.scheme in ('http','https') and uri.hostname:
+                source=f'<a href="{esc(u)}">{esc(uri.hostname.removeprefix("www."))}</a>'
+                if esc(u) in note:
+                    note=note.replace(esc(u),source)
+                else:
+                    sources.append(source)
+        detail=note+'<br><small>'+esc(h['evidence_status'])+'</small>'
+        if sources:
+            detail+='<br>'+' · '.join(sources)
+        return f'<td class="classification"><details><summary>{esc(category)}</summary>{detail}</details></td>'
+    def export(k,ordered):
+        path=indicator(k)+slugs[k]+'.csv'
+        (out/indicator(k)).mkdir(exist_ok=True,parents=True)
+        with (out/path).open('w',encoding='utf-8-sig',newline='') as f:
+            w=csv.writer(f)
+            extra=['homeschooling_category'] if k=='homeschooling_score' else []
+            w.writerow(['edition','iso3','country','rank',k,'scale_max']+extra)
+            for c in ordered:
+                iso=c['iso3']
+                w.writerow([edition,iso,c['country'],rank(c,k),c[k],limit(k)]+[home[iso][col] for col in extra])
+        return f'<a href="{base}{path}" download>All rankings (CSV)</a>'
     def note(): return '<p class="note">Higher scores indicate more freedom under the published weights. A dash means no score. Ties share a rank. Ranks use the stored values before display rounding.</p>'
     def pair(c):
         return ''.join(f'<a href="{base}{indicator(k)}">{labels[k]}<strong>{fmt(c[k])}<small> / 10</small></strong>Rank {rank(c,k)} of {stats[k][0]}</a>' for k in keys[:2])
     def row(c,k):
-        return f'<tr id="m-{slugs[k]}"><th scope="row">{link(indicator(k),labels[k])}</th><td>{bar(c[k],k)}</td><td>{fmt(stats[k][1])}</td><td>{rank(c,k) or "—"} / {stats[k][0]}</td></tr>'
+        return f'<tr id="m-{slugs[k]}"><th scope="row">{link(indicator(k)+"#"+c["iso3"],labels[k])}</th><td>{bar(c[k],k)}</td><td>{fmt(stats[k][1])}</td><td>{rank(c,k) or "—"} / {stats[k][0]}</td></tr>'
     def heading(group,ks):
         return f'<h2 id="{anchor(ks[0])}">{group}</h2>'
     def countryrow(c):
-        return f'<tr><th scope="row">{link(country(c),c["country"])}</th><td>{fmt(c["global_score"])}</td><td>{fmt(c["youth_score"])}</td><td>{coverage(c)}</td></tr>'
+        return place(c,country(c))+f'<td>{fmt(c["global_score"])}</td><td>{fmt(c["youth_score"])}</td><td>{coverage(c)}</td></tr>'
     desc = f'Compare the Global Liberty Index and Youth Rights Index for {n} countries and jurisdictions. Explore scores, ranks and evidence coverage.'
     page('countries/', 'Country profiles · Global Liberty Index and Youth Rights Index',desc,
          f'<h1>Country profiles</h1><p>{desc} Both scores are out of 10. Coverage is the share of youth legal weight backed by evidence.</p>'+
-         table(['Jurisdiction','Global liberty','Youth rights','Coverage'], map(countryrow,countries)))
+         lookup()+table(['Jurisdiction','Global liberty','Youth rights','Coverage'], map(countryrow,countries)))
     desc = f'Compare {len(keys)} measures across {n} jurisdictions in the Global Liberty Index and Youth Rights Index.'
     page('indicators/', 'Indicators · Global Liberty Index and Youth Rights Index',desc,
          f'<h1>Indicators</h1><p>{desc} Each table shows the median and the number of jurisdictions scored.</p>'+
@@ -129,10 +181,21 @@ def build(out, base, data, meta, legal, expression, edition, year):
             body += f'<div class="pair"><div>Jurisdictions scored<strong>{count}<small> / {n}</small></strong></div><div>Median score<strong>{fmt(mid)}<small> / {high}</small></strong></div></div>'
             file = 'Youth_Rights' if k in young else 'Expression' if k in expression else 'Global_Liberty'
             if k in {'school_years_score','majority_score','consent_score','driving_score','purchase_score'}: file = 'Youth_Core'
-            body += '<nav>'+link('#'+yn(k)+'/'+k,'Interactive map and weights')+link('data/GLI_'+file+'_'+year+'.csv','Source table (CSV)')+link('indicators/#'+anchor(ks[0]),'Related measures')+'</nav>'+note()
-            if k in young: body+='<p class="note">These are index scores. Age and duration thresholds have been converted to points.</p>'
             ordered = sorted(countries,key=lambda c:rank(c,k) or n+1)
-            body += table(['Jurisdiction','Rank',f'Score / {high}'],(f'<tr><th scope="row">{link(country(c)+"#m-"+slugs[k],c["country"])}</th><td>{rank(c,k) or "—"}</td><td>{bar(c[k],k)}</td></tr>' for c in ordered))
+            is_home = k=='homeschooling_score'
+            if is_home:
+                file='Homeschooling'
+            body += '<nav>'+link('#'+yn(k)+'/'+k,'Interactive map and weights')+export(k,ordered)+link('data/GLI_'+file+'_'+year+'.csv','Source table (CSV)')+link('indicators/#'+anchor(ks[0]),'Related measures')+'</nav>'+note()
+            if is_home:
+                body+='<p>Can families choose home education? Regulated routes have conditions that vary by jurisdiction. Exceptional routes require special circumstances. National classifications can mask regional differences. The classification for Papua New Guinea is provisional.</p><p class="note">Select a category in the table to read the evidence from this edition. Unknown means there was insufficient evidence to classify.</p>'
+            elif k in young:
+                body+='<p class="note">These are index scores. Age and duration thresholds have been converted to points.</p>'
+            def result(c):
+                start=place(c,country(c)+'#m-'+slugs[k])
+                detail=classification(c['iso3']) if is_home else ''
+                return start+detail+f'<td>{rank(c,k) or "—"}</td><td>{bar(c[k],k)}</td></tr>'
+            headers=['Jurisdiction']+(['Category'] if is_home else [])+['Rank',f'Score / {high}']
+            body += lookup(is_home)+table(headers,map(result,ordered))
             page(indicator(k),label+' rankings · '+index,desc,body)
     assert len(set(paths))==len(paths)
     xml = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{base}{p}</loc></url>\n' for p in paths)+'</urlset>\n'
