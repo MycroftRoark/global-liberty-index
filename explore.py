@@ -33,6 +33,17 @@ NOTES = dict(global_score='The published weights are 45% economic freedom, 35% p
              schooling_score='Compulsory school years account for 85% of this score and home education for 15%.',
              firearms_score='The index gives legal access 80% of the weight and civilian holdings 20%.')
 
+# Show the edition's underlying input next to the derived points.
+YEARS = dict(employment_score='employment_age', voting_score='voting_age',
+             school_years_score='school_years', majority_score='majority_age',
+             driving_score='driving_age', consent_score='consent_age')
+TOPICS = dict(expression_score='Freedom of speech and access to information',
+              homeschooling_score='Homeschooling laws and home education',
+              voting_score='Voting age', employment_score='Employment age benchmarks',
+              school_years_score='Years of compulsory education',
+              earnings_control_score='Control of earnings by minors',
+              bank_payments_score='Bank accounts and payments for minors',
+              residential_lease_score='Residential leases for minors')
 def build(out, base, data, meta, legal, expression, edition, year, home):
     countries = sorted(data.values(), key=lambda c:c['country'].casefold())
     n = len(countries)
@@ -133,11 +144,11 @@ def build(out, base, data, meta, legal, expression, edition, year, home):
         (out/indicator(k)).mkdir(exist_ok=True,parents=True)
         with (out/path).open('w',encoding='utf-8-sig',newline='') as f:
             w=csv.writer(f)
-            extra=['homeschooling_category'] if k=='homeschooling_score' else []
+            extra=['homeschooling_category'] if k=='homeschooling_score' else [YEARS[k]] if k in YEARS else []
             w.writerow(['edition','iso3','country','rank',k,'scale_max']+extra)
             for c in ordered:
                 iso=c['iso3']
-                w.writerow([edition,iso,c['country'],rank(c,k),c[k],limit(k)]+[home[iso][col] for col in extra])
+                w.writerow([edition,iso,c['country'],rank(c,k),c[k],limit(k)]+[(home[iso] if k=='homeschooling_score' else c)[col] for col in extra])
         return f'<a href="{base}{path}" download>All rankings (CSV)</a>'
     def note(): return '<p class="note">Higher scores indicate more freedom under the published weights. A dash means no score. Ties share a rank. Ranks use the stored values before display rounding.</p>'
     def pair(c):
@@ -175,6 +186,13 @@ def build(out, base, data, meta, legal, expression, edition, year, home):
             count, mid = stats[k]
             index = 'Youth Rights Index' if k in young else 'Global Liberty Index'
             desc = f'{label} scores and ranks for {count} jurisdictions in the {year} {index}. The median score is {fmt(mid)} out of {high}.'
+            topic = TOPICS.get(k,label)
+            if k in YEARS:
+                desc = f'Compare {topic.lower()} by country. See the input in years alongside the {year} Youth Rights Index score and rank for {count} jurisdictions.'
+            if k=='homeschooling_score':
+                desc = f'Compare homeschooling laws by country. Filter {count} classifications by home education rules, read country notes and check sources for the {year} Youth Rights Index.'
+            if k=='expression_score':
+                desc = f'Compare freedom of speech and access to information in {count} jurisdictions. Explore eight measures, from criticism of government to media freedom.'
             rule = NOTES.get(k) or (meta[k][2] if k in legal else '')
             body = f'<h1>{esc(label)}</h1><p>{esc(g)} · {index}</p>'
             if rule: body += '<p>'+esc(rule)+'</p>'
@@ -188,15 +206,28 @@ def build(out, base, data, meta, legal, expression, edition, year, home):
             body += '<nav>'+link('#'+yn(k)+'/'+k,'Interactive map and weights')+export(k,ordered)+link('data/GLI_'+file+'_'+year+'.csv','Source table (CSV)')+link('indicators/#'+anchor(ks[0]),'Related measures')+'</nav>'+note()
             if is_home:
                 body+='<p>Can families choose home education? Regulated routes have conditions that vary by jurisdiction. Exceptional routes require special circumstances. National classifications can mask regional differences. The classification for Papua New Guinea is provisional.</p><p class="note">Select a category in the table to read the evidence from this edition. Unknown means there was insufficient evidence to classify.</p>'
+            elif k in YEARS:
+                body+='<p>The years column shows the input used in this edition. Decimal values can combine different local rules. The rank follows the score. Check local sources for exceptions and changes.</p>'
+                if k=='employment_score':
+                    body+='<p>A zero is a scoring benchmark. Restrictions on hours, tasks and approval may still apply. See '+link(indicator('work_entry_score'),'entry into work')+' and '+link(indicator('working_hours_score'),'working hours')+'.</p>'
             elif k in young:
                 body+='<p class="note">These are index scores. Age and duration thresholds have been converted to points.</p>'
             def result(c):
                 start=place(c,country(c)+'#m-'+slugs[k])
                 detail=classification(c['iso3']) if is_home else ''
+                if k in YEARS:
+                    years=c[YEARS[k]]
+                    detail=f'<td class="years">{years if years is not None else "—"}</td>'
                 return start+detail+f'<td>{rank(c,k) or "—"}</td><td>{bar(c[k],k)}</td></tr>'
-            headers=['Jurisdiction']+(['Category'] if is_home else [])+['Rank',f'Score / {high}']
+            headers=['Jurisdiction']+(['Category'] if is_home else ['Years'] if k in YEARS else [])+['Rank',f'Score / {high}']
             body += lookup(is_home)+table(headers,map(result,ordered))
-            page(indicator(k),label+' rankings · '+index,desc,body)
+            if k in young:
+                body+=f'<nav><a href="{YRI}topics.html">Youth rights by topic</a><a href="{YRI}compare.html">Compare countries on shared evidence</a></nav>'
+            if k=='expression_score':
+                body+='<h2>Eight measures of freedom of expression</h2><ul>'+''.join('<li>'+link(indicator(m),labels[m])+'</li>' for m in expression)+'</ul>'
+            title=topic+' by country' if k in TOPICS or k in YEARS else label+' rankings'
+            page(indicator(k),title+' · '+index,desc,body)
     assert len(set(paths))==len(paths)
-    xml = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{base}{p}</loc></url>\n' for p in paths)+'</urlset>\n'
+    (out/'sitemap.txt').write_text(''.join(base+p+'\n' for p in paths),encoding='utf8',newline='\n')
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{base}{p}</loc></url>\n' for p in paths)+'</urlset>\n'
     (out/'sitemap.xml').write_text(xml,encoding='utf8',newline='\n')

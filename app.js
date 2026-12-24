@@ -97,7 +97,7 @@ function explorer(id){
   metric=Object.values(sections).flat().includes(id)?id:youth?Y:G
   mode='rank';sort=metric;asc=false;q='';region=''
   const heading=youth?'Youth Rights':'Global Liberty'
-  title(heading+' Index')
+  document.title=heading+' Index '+db.edition.split('.')[0]+' | '+(youth?'Interactive rankings and weights':'Freedom rankings by country')
   $('#main').innerHTML=`<section class="hero"><div class="wrap heroGrid"><div>
   <div class="eyebrow"><b></b> Edition ${db.edition} <span>/</span> ${rows.length} jurisdictions</div>
   <h1>${youth?'Youth':'Global'} <br>${youth?'Rights':'Liberty'} <em>Index</em></h1>

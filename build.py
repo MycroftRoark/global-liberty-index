@@ -197,7 +197,7 @@ def compile_edition(folder):
         ('youth','Youth Rights Index','youth_rights','When can young people work, keep their earnings or sign a lease independently? Compare legal autonomy across 24 areas of life in 184 jurisdictions.')]
     for slug,name,key,description in pages:
         path='' if slug=='global' else 'youth.html'
-        title=f'{name} {year} | 184 jurisdictions'
+        title=f'{name} {year} | '+('Freedom rankings by country' if slug=='global' else 'Interactive rankings and weights')
         tags=[f'<title>{title}</title>',f'<link rel="canonical" href="{url}{path}">',
               f'<meta name="description" content="{description}">',
               f'<meta property="og:url" content="{url}{path}">',
