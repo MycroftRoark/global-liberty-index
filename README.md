@@ -8,6 +8,8 @@
 
 **How freely can people live, work and use their property?** The Global Liberty Index compares 184 jurisdictions on a libertarian standard of negative liberty. It builds on Cato, Fraser and Heritage, giving more restrictions a separate score and testing specific acts against law and practice.
 
+[Does economic freedom go hand in hand with youth rights?](https://mycroftroark.github.io/youth-rights-index/economic-freedom.html) Compare the two rankings in 184 jurisdictions or [download the paired scores and coverage](https://mycroftroark.github.io/youth-rights-index/freedom-and-youth.csv).
+
 ## What the index adds
 
 | Freedom | Question | Share of the global score at full coverage |
