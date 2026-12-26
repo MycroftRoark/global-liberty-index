@@ -135,6 +135,12 @@ def build(out, base, data, meta, legal, expression, edition, year, home):
                     note=note.replace(esc(u),source)
                 else:
                     sources.append(source)
+        if iso=='CAN':
+            return (f'<td class="classification"><details><summary>{esc(category)}</summary>'
+                    'Procedures vary by province and territory. Manitoba requires notification and progress reports. '
+                    'New Brunswick requires an annual exemption application. '
+                    f'<a href="{YRI}homeschooling-canada.html">Compare all 13 procedures and government sources</a>'
+                    '</details></td>')
         detail=note+'<br><small>'+esc(h['evidence_status'])+'</small>'
         if sources:
             detail+='<br>'+' · '.join(sources)
@@ -205,7 +211,7 @@ def build(out, base, data, meta, legal, expression, edition, year, home):
                 file='Homeschooling'
             body += '<nav>'+link('#'+yn(k)+'/'+k,'Interactive map and weights')+export(k,ordered)+link('data/GLI_'+file+'_'+year+'.csv','Source table (CSV)')+link('indicators/#'+anchor(ks[0]),'Related measures')+'</nav>'+note()
             if is_home:
-                body+='<p>Can families choose home education? Regulated routes have conditions that vary by jurisdiction. Exceptional routes require special circumstances. National classifications can mask regional differences. The classification for Papua New Guinea is provisional.</p><p class="note">Select a category in the table to read the evidence from this edition. Unknown means there was insufficient evidence to classify.</p>'
+                body+='<p>Can families choose home education? Regulated routes have conditions that vary by jurisdiction. Exceptional routes require special circumstances. National classifications can mask regional differences. See <a href="'+YRI+'homeschooling-canada.html">homeschooling in Canada by province and territory</a>. The classification for Papua New Guinea is provisional.</p><p class="note">Select a category in the table to read the evidence from this edition. Unknown means there was insufficient evidence to classify.</p>'
             elif k in YEARS:
                 body+='<p>The years column shows the input used in this edition. Decimal values can combine different local rules. The rank follows the score. Check local sources for exceptions and changes.</p>'
                 if k=='employment_score':
