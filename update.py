@@ -3,7 +3,7 @@ import zipfile,sys,re,hashlib,csv,io,os,tempfile,copy
 from pathlib import Path
 from xml.sax.saxutils import escape
 from xml.etree import ElementTree as ET
-from evidence import changes
+from evidence import changes, observations
 src=Path('GLI_2026.1.zip')
 base='a5a4571772d20bd2e5891faf08272dc0981442307ab929a469a1341687938962'
 assert hashlib.sha256(src.read_bytes()).hexdigest()==base
@@ -34,6 +34,14 @@ for iso,k,score,ref,note,urls in changes:
  for col,x in zip('FGHIJKLMN',[ref+'. '+note,'Statutory proxy' if score!=None else 'Unscored',a['activity'],('15' if iso=='TON' else '16') if k in ('SERVICE','EARNINGS') else None,method,'2026.2 · '+(v.fmt(score) if score!=None else 'Blank'),urls.split(' | ')[0],' | '.join(urls.split(' | ')[1:]) or None,iso+' / '+k+' / 2026.2']):
   put(U,col,i,x)
  log.append([f'Y{len(log):03}',iso,value('Main','B',iso),k,T,cell,cell,old,score,'Coverage' if score!=None else 'Withdrawn',note+' '+method,ref+' | '+urls])
+for (iso,k),(old,grade,*fields) in observations.items():
+ a=records[iso,k]
+ cell=a['score_cell']
+ i=int(a['source_row'])
+ assert d[T].get(cell)==old and d[U]['A'+str(i)]==iso and d[U]['C'+str(i)]==k
+ d[T][cell]=grade
+ for col,x in zip('FGHIJKLM',fields):put(U,col,i,x)
+ log.append([f'Y{len(log):03}',iso,value('Main','B',iso),k,T,cell,cell,old,grade,'Coverage' if old is None else 'Scoring',fields[0]+' '+fields[5],fields[1]+' | '+' | '.join(fields[-2:])])
 (root/'CHANGES.csv').write_bytes(v.contents(log))
 # Recompute the legal basket and every dependent composite.
 fac=[v.col(j) for j in [*range(3,25),27,28,29]]
@@ -49,7 +57,7 @@ for iso in ix[T]:
  mass=sum(z*y for z,y in zip(w,q))
  legal=sum((x or 0)*z*y for x,z,y in zip(a,w,q))/mass
  core=see(C,'AH');youth=v.r3(.3*core+.7*legal)
- if iso not in {r[0] for r in changes}:assert youth==see(C,'C')
+ if iso not in {r[0] for r in changes} | {k[0] for k in observations}:assert youth==see(C,'C')
  setfields(T,['Y','Z','AD','AE'],[count,classified[iso],mass,.7*legal])
  setfields(C,'CDEFG',[youth,classified[iso],count,mass,v.r3(youth-core)])
  setfields('Rankings','DEFG',[youth,count,mass,v.r3(legal)])
@@ -112,6 +120,12 @@ def patchbook(p,original):
      return start+(' t="str"' if isinstance(x,str) or x is None else '')+'>'+fm+'<v>'+escape('' if x is None else str(x))+'</v></c>'
     b=re.sub(r'(<c r="([A-Z]+[0-9]+)"[^>]*?)(?:/>|>(.*?)</c>)',replace,b.decode(),flags=re.S).encode()
     assert not delta,(n,list(delta)[:10])
+   if n==U:
+    text=b.decode()
+    for key in observations:
+     row=records[key]['source_row']
+     text=re.sub(r'(<row r="'+row+r'"[^>]*? ht=")[0-9.]+(")',lambda m:m[1]+'108'+m[2],text)
+    b=text.encode()
    dest.writestr(zipfile.ZipInfo(f,(2026,12,13,0,0,0)),b,compress_type=8)
  p.with_suffix('.tmp').replace(p)
 patchbook(G,gd);patchbook(Y,yd)
@@ -137,53 +151,7 @@ The 2026.2 changes and sources are listed in CHANGES.csv. The original 2026.1 ar
 ''')
 for n in ['Main','Rankings']:
  print(n,sum(value(n,'D',i)!= (gd if n=='Main' else yd)[n]['D'+str(j)] for j,i in enumerate([(gd if n=='Main' else yd)[n]['C'+str(r)] for r in range(5,189)],5)))
-def alt(iso,remove):
- rows=[x for x in v.table(out[v.csvname('Youth_Legal')])[1:] if x[0]==iso and x[1] not in remove and x[3]]
- weights=[float(x[4])*float(x[5]) for x in rows]
- return v.r3(.3*value(C,'AH',iso)+.7*v.avg([float(x[3]) for x in rows],weights))
-def nr(n,col):
- prev=gd if n=='Main' else yd
- return sum(value(n,col,prev[n]['C'+str(j)])!=prev[n][col+str(j)] for j in range(5,189))
-report=f"""# Global Liberty Index and Youth Rights Index 2026.2
-
-13 December 2026 · Changes from 2026.1 · 184 jurisdictions
-
-New Zealand leads the Youth Rights Index at 5.059. Papua New Guinea ranks second at 4.903. Micronesia and Tonga now rank third and fourth. The changes reflect new evidence and corrections to the same edition. They do not measure a change in national laws over time.
-
-| Index | Scores changed | Ranks changed | Leader | Score |
-|---|---:|---:|---|---:|
-"""
-for n in ['Main','Rankings']:
- report+=f"| {'Global Liberty' if n=='Main' else 'Youth Rights'} | {nr(n,'D')} | {nr(n,'A')} | {d[n]['B5']} | {d[n]['D5']:.3f} |\n"
-report+=f"""
-## Coverage and comparisons
-
-Fourteen additions and three withdrawals bring scored facets from 4,185 to {count:,} of 4,416. Mean legal weight covered rises from 94.20% to {mean:.2%}. The full basket is observed in {full} jurisdictions. All weights, the 70% legal and 30% core blend, and the rules for incomplete data are unchanged.
-
-| Jurisdiction | Facets before → after | Weight covered | Score before → after | Rank before → after |
-|---|---:|---:|---:|---:|
-"""
-for i in ix['Rankings']:
- a=next(j for j in range(5,189) if yd['Rankings']['C'+str(j)]==i)
- prev=lambda c:yd['Rankings'][c+str(a)]
- if prev('D')==value(C,'C',i):continue
- report+=f"| {prev('B')} | {prev('E')} → {value(C,'E',i)} | {value(C,'F',i):.2%} | {prev('D'):.3f} → {value(C,'C',i):.3f} | {prev('A')} → {value('Rankings','A',i)} |\n"
-report+=f"""
-## What the evidence establishes
-
-- In Tonga, a crew member signs ordinary shipping articles and may agree to allot wages. Apprentices have a separate guardian requirement. The wage findings for seven other jurisdictions also concern specific maritime work. They establish no general power over family assets.
-- Micronesia's custody grade uses a party-led route under inherited law and state provisions. Its credit proxy is limited to endorsed student borrowing. Leaving that loan route unscored gives {alt('FSM',['CREDIT']):.3f}. Leaving both new grades out gives {alt('FSM',['CREDIT','GUARDIAN']):.3f}. These scope decisions matter for the ordering.
-- Somalia's company law sets a founder threshold. The custody findings in Somalia and Sudan establish judicial remedies with limited scope. Formal law can differ sharply from practical access.
-- The apprenticeship scores of 8 in Bolivia, 10 in Brunei and 6 in Pakistan lacked the distinct entry ages required by Youth Method. An exception, a signature rule or an unspecified minimum cannot supply the missing age.
-
-## Checks and limits
-
-The review compared the full set of 184 country rows and targeted legal outliers. It did not re-research every statute. Afghanistan, Sudan, Chad and Somalia still have large gaps. No national curfew score was inferred by extrapolating local rules. Papua New Guinea and Ghana have maritime wage rules but additional under-18 restrictions. The Bangladesh ordinance and later minimum-age material do not give a sufficiently clear ordinary threshold for this pass. Missing grades remain outside the calculation.
-
-[Decisions and sources](CHANGES.csv) · [All revised values in the rankings tables](CHANGED_VALUES.csv) · [Sensitivity](GLI_Sensitivity_2026.csv)
-
-The verifier independently recomputes the released scores, coverage, ranks and sensitivity results from workbook inputs. The update preserves the original Excel formulas and refreshes their dependent cached results. Desktop Excel was not used for this update.
-"""
+report="# Global Liberty Index and Youth Rights Index 2026.2\n\nImproved research and scoring.\n"
 (root/'REPORT.md').write_text(report)
 files=sorted(p for p in root.iterdir() if p.name!='SHA256SUMS.txt' and p.is_file())
 (root/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in files))
