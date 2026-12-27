@@ -218,6 +218,12 @@ def build(out, base, data, meta, legal, expression, edition, year, home):
                     body+='<p>A zero is a scoring benchmark. Restrictions on hours, tasks and approval may still apply. See '+link(indicator('work_entry_score'),'entry into work')+' and '+link(indicator('working_hours_score'),'working hours')+'.</p>'
             elif k in young:
                 body+='<p class="note">These are index scores. Age and duration thresholds have been converted to points.</p>'
+            if k in legal or k in ('youth_score','homeschooling_score'):
+                gallery = f'{YRI}maps.html#{slugs[k]}'
+                body += (f'<details><summary style="cursor:pointer;color:#1645af;font-weight:600">World map · {esc(label)}</summary>'
+                         f'<a href="{gallery}"><img loading="lazy" width="2000" height="1370" style="width:100%;height:auto" '
+                         f'src="{YRI}maps/{slugs[k]}.png" alt="{esc(label)} world map. See the table for individual scores."></a>'
+                         f'<p><a href="{gallery}">Download or embed this map</a> · <a href="{YRI}maps.html">All youth rights maps</a></p></details>')
             def result(c):
                 start=place(c,country(c)+'#m-'+slugs[k])
                 detail=classification(c['iso3']) if is_home else ''
