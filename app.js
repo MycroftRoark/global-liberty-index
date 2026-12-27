@@ -24,10 +24,29 @@ const ordered=()=>rows.slice().sort((a,b)=>a.country.localeCompare(b.country))
 function selectMetric(k,id='metric'){
   return `<select id="${id}" aria-label="Choose a measure">${Object.entries(sections).map(([name,ks])=>`<optgroup label="${name}">${ks.map(x=>option(x,label(x)+(scale(x)===100?' /100':''),k)).join('')}</optgroup>`).join('')}</select>`
 }
-const href=(path)=>'#'+path+(custom?'?w='+encodeURIComponent(JSON.stringify(Object.fromEntries(Object.entries(w).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(defaults[k]))))):'')
+const linkParams=()=>new URLSearchParams(location.hash.split('?')[1])
+function href(path,withTable=false){
+  const params=new URLSearchParams()
+  if(custom)params.set('w',JSON.stringify(Object.fromEntries(Object.entries(w).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(defaults[k])))))
+  if(withTable){
+    if(mode!=='rank')params.set('view',mode)
+    if(region)params.set('region',region)
+    if(q)params.set('q',q)
+    if(sort!==columns()[0]||asc)params.set('sort',sort)
+    if(asc)params.set('asc','1')
+    if(picks.length)params.set('compare',picks.join(','))
+  }
+  const query=params.toString()
+  return '#'+path+(query?'?'+query:'')
+}
+function syncTableLink(){
+  // Filter edits replace one history entry. Country links still open without table filters.
+  const link=href(route,true)
+  if(location.hash!==link)history.replaceState(history.state,'',link)
+}
 function restore(){
   w=structuredClone(defaults)
-  const raw=new URLSearchParams(location.hash.split('?')[1]).get('w')
+  const raw=linkParams().get('w')
   if(raw)try{
     const vals=JSON.parse(raw)
     for(const [k,a] of Object.entries(vals)){
@@ -47,7 +66,10 @@ function notify(t){
   notify.timer=setTimeout(()=>$('#toast').textContent='',3000)
 }
 function title(s){document.title=(s==='Global Liberty Index'?'':s+' | ')+'Global Liberty Index '+db.edition}
-function go(path){if(location.hash===href(path))render();else location.hash=href(path)}
+function go(path){
+  const link=href(path,path===route&&$('#rankings'))
+  if(location.hash===link)render();else location.hash=link
+}
 function render(){
   generation++
   $('#dialog').close();$('#tip').hidden=true
@@ -67,7 +89,11 @@ function render(){
   else if(view==='method')method()
   else if(view==='data')downloads()
   else explorer(id)
-  window.scrollTo(0,0)
+  if($('#rankings')&&(mode!=='rank'||q||region||asc||sort!==metric||linkParams().has('compare'))){
+    $('#rankings').scrollIntoView()
+    // On narrow screens the selected sort column may be beyond the visible table.
+    $('#results th[aria-sort]:not([aria-sort=none])').scrollIntoView({block:'nearest',inline:'nearest'})
+  }else window.scrollTo(0,0)
   $('#main').focus({preventScroll:true})
   if(view==='method'){
     const section=['economy','scope','evidence','weights','sources'].includes(id)
@@ -95,7 +121,12 @@ function mapHTML(k,large=false){
 }
 function explorer(id){
   metric=Object.values(sections).flat().includes(id)?id:youth?Y:G
-  mode='rank';sort=metric;asc=false;q='';region=''
+  const params=linkParams(),view=params.get('view')
+  mode=['coverage','sensitivity'].includes(view)?view:'rank'
+  sort=params.get('sort')||columns()[0]
+  asc=params.has('sort')&&params.get('asc')==='1'
+  region=rows.some(c=>c.region===params.get('region'))?params.get('region'):''
+  if(params.has('compare'))picks=[...new Set(params.get('compare').split(',').filter(id=>Object.hasOwn(by,id)))].slice(0,4)
   const heading=youth?'Youth Rights':'Global Liberty'
   document.title=heading+' Index '+db.edition.split('.')[0]+' | '+(youth?'Interactive rankings and weights':'Freedom rankings by country')
   $('#main').innerHTML=`<section class="hero"><div class="wrap heroGrid"><div>
@@ -111,17 +142,20 @@ function explorer(id){
   <div class="row hint"><span id="count" role="status"></span><span id="units"></span></div>
   <div id="note"></div><div id="results" class="scroll"></div>
   <div class="row after"><button data-act="top">Back to top ↑</button><a href="#data">Download the full edition →</a></div></section>`
+  $('#region').value=region
+  $('#search').value=params.get('q')||''
+  q=$('#search').value
   $('#search').oninput=e=>{q=e.target.value;table()}
   $('#region').onchange=e=>{region=e.target.value;table()}
   $('#metric').onchange=e=>{
     metric=e.target.value
     mode='rank';sort=metric;asc=false
-    history.replaceState(null,'',href((youth?'youth':'global')+'/'+metric))
-    route=location.hash.slice(1).split('?')[0]
+    route=(youth?'youth':'global')+'/'+metric
     $('#map').innerHTML=mapHTML(metric)
     table()
   }
-  table()
+  // A selection can carry over from Compare without an explicit parameter.
+  table(picks.length>0)
 }
 function columns(){
   const main=youth?Y:G
@@ -151,7 +185,7 @@ function asText(k,x){
 }
 const original={}
 let shown
-function table(){
+function table(updateLink=true){
   const cols=columns(),k=cols[0],isAlt=mode==='sensitivity'
   const data=isAlt?db.countries:rows
   if(custom&&!original[k]) original[k]=Object.fromEntries(rank(db.countries,k).map((v,i)=>[db.countries[i].iso3,v]))
@@ -163,7 +197,8 @@ function table(){
     }
     return c[x]
   }
-  if(!['rank','country',...cols].includes(sort))sort=k
+  if(!['rank','country',...cols].includes(sort)){sort=k;asc=false}
+  if(updateLink)syncTableLink()
   const filtered=data.filter(c=>(!region||region===c.region)&&matches(c,q)).sort((a,b)=>{
     const x=value(a,sort),y=value(b,sort)
     if(x==null||y==null)return (x==null)-(y==null)
@@ -476,6 +511,7 @@ document.addEventListener('change',e=>{
   const id=e.target.value
   if(e.target.checked&&picks.length===4){notify('Compare up to four jurisdictions.');e.target.checked=false;return}
   picks=e.target.checked?[...picks,id]:picks.filter(x=>x!==id)
+  syncTableLink()
   $('#pair').textContent=picks.length?'Compare ('+picks.length+')':'Compare'
 })
 // Update the section name while scrolling without rebuilding the tables.
