@@ -43,6 +43,17 @@ for (iso,k),(old,grade,*fields) in observations.items():
  for col,x in zip('FGHIJKLM',fields):put(U,col,i,x)
  log.append([f'Y{len(log):03}',iso,value('Main','B',iso),k,T,cell,cell,old,grade,'Coverage' if old is None else 'Scoring',fields[0]+' '+fields[5],fields[1]+' | '+' | '.join(fields[-2:])])
 (root/'CHANGES.csv').write_bytes(v.contents(log))
+# The status describes the current score. Keep earlier reviews in the finding.
+relabelled=set()
+for (iso,k),a in records.items():
+ if a['source_sheet']!=U or d[T].get(a['score_cell']) is None:continue
+ i=int(a['source_row'])
+ if v.get(d,U,'G',i)!='Documented, insufficient scope to score':continue
+ assert v.get(d,U,'A',i)==iso and v.get(d,U,'C',i)==k
+ assert v.get(d,U,'E',i)=='Current classification' and v.get(d,U,'F',i)
+ put(U,'G',i,'Scored (see column F for scope)')
+ relabelled.add((iso,i))
+assert len(relabelled)==143 and len({iso for iso,i in relabelled})==111
 # Recompute the legal basket and every dependent composite.
 fac=[v.col(j) for j in [*range(3,25),27,28,29]]
 w=[d[T][c+'189'] for c in fac]

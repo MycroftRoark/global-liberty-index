@@ -267,6 +267,7 @@ function cite(s){
 }
 const paras=vals=>[...new Set(vals)].filter(v=>v!=null&&v!=='').map(v=>`<p>${cite(v)}</p>`).join('')
 function record([i,code,name,type,finding,status,scope,age,terms,method,src,more]){
+  if(status==='Scored (see column F for scope)')status='Scored. See the finding above for scope.'
   return `<article><div class="kicker">${esc(type)} · Youth Sources ${i} · ${esc(name||code)}</div>
   ${paras([finding,age==null?null:'Recorded age · '+age,status,scope,terms,method,src,more])}</article>`
 }
