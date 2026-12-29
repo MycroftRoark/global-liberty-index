@@ -218,6 +218,10 @@ def build(out, base, data, meta, legal, expression, edition, year, home):
                     body+='<p>A zero is a scoring benchmark. Restrictions on hours, tasks and approval may still apply. See '+link(indicator('work_entry_score'),'entry into work')+' and '+link(indicator('working_hours_score'),'working hours')+'.</p>'
             elif k in young:
                 body+='<p class="note">These are index scores. Age and duration thresholds have been converted to points.</p>'
+            if k in ('light_work_score','restricted_work_score','employment_score','work_entry_score'):
+                body+=f'<p><a href="{YRI}work-ages.html">Compare minimum ages for light and hazardous work in 107 jurisdictions</a></p>'
+            if k in legal or k=='youth_score':
+                body+=f'<p><a href="{YRI}#evidence">Find the source records behind each score</a></p>'
             if k in legal or k in ('youth_score','homeschooling_score'):
                 gallery = f'{YRI}maps.html#{slugs[k]}'
                 body += (f'<details><summary style="cursor:pointer;color:#1645af;font-weight:600">World map · {esc(label)}</summary>'

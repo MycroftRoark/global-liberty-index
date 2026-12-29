@@ -4,6 +4,8 @@
 
 **2026 edition · 184 jurisdictions**
 
+The [revised web tables](https://github.com/MycroftRoark/global-liberty-index/blob/c7b803afc74d4983445f9ef0dfa5d285d4e50140/GLI_2026.2.zip) and the original Zenodo archive both carry the 2026.2 label. [Compare coverage and check the youth evidence](https://mycroftroark.github.io/youth-rights-index/#evidence).
+
 [Global rankings](https://mycroftroark.github.io/global-liberty-index/) · [Youth rankings](https://mycroftroark.github.io/youth-rights-index/) · [Standalone youth dataset](https://doi.org/10.5281/zenodo.25167772) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Methodology](https://mycroftroark.github.io/global-liberty-index/#method) · [Download 2026.2](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2.zip)
 
 **How freely can people live, work and use their property?** The Global Liberty Index compares 184 jurisdictions on a libertarian standard of negative liberty. It builds on Cato, Fraser and Heritage, giving more restrictions a separate score and testing specific acts against law and practice.
