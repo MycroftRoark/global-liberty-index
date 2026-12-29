@@ -286,3 +286,60 @@ observations = {
         'https://www.classnk.com/hp/pdf/activities/statutory/mlc/flag/svg/mlc_svg_circular-mlc-02-v8_20201208.pdf#page=48',
     ),
 }
+
+# 29 December 2026. Keep explicit old values to detect drift in the baseline.
+december_review = {('ALB', 'HOURS'): (9,
+                    6,
+                    'Employees under 18 may work at most six hours a day. The eight-hour ceiling in '
+                    'paragraph 1 is the general rule.',
+                    'Labour Code, Article 78(1) and (3)',
+                    'Ordinary daily maximum',
+                    'Under 18',
+                    'The youth limit applies even outside class time. It concerns the length of the '
+                    'working day, independently of breaks.',
+                    'Six hours scores 6 under Youth Method D28, as in Georgia and the UAE.',
+                    'https://inspektoriatipunes.gov.al/wp-content/uploads/2024/08/Kodi-i-punes-perditesuar-2024.pdf#page=29',
+                    'https://inspektoriatipunes.gov.al/wp-content/uploads/2025/04/WORKING-CONDITIONS-11.3.2025.pdf#page=1'),
+ ('HUN', 'RESIDENCE'): (0,
+                        0.75,
+                        'From age 16 a child may apply to leave the parental home or another assigned '
+                        'residence without parental consent. The guardianship authority must approve.',
+                        'Civil Code §4:152(4) and Government Decree 149/1997 §22',
+                        'Individual application to the guardianship authority',
+                        '16',
+                        'The authority checks welfare, maintenance, housing and representation. Its '
+                        'decision may require the young person to return. Section 4:175 describes '
+                        'joint parental decisions in a different setting.',
+                        'The age-16 route requires approval. Use 0.750 as for Nicaragua and Equatorial '
+                        'Guinea, below the unrestricted age benchmark of 1.111.',
+                        'https://net.jogtar.hu/jogszabaly?docid=a1300005.tv#pr2992id',
+                        'https://net.jogtar.hu/jogszabaly?docid=99700149.kor#pr229id'),
+ ('UZB', 'LIGHT'): (2.222,
+                    1.667,
+                    'Students may do suitable light work outside study hours from 15 with written '
+                    'consent from one parent or a substitute representative.',
+                    'Labour Code, Article 118, paragraphs 2 and 3',
+                    'Student light work',
+                    '15',
+                    'The work must protect health, moral development and schooling. Special routes '
+                    'before 15 in performance, media and professional sport require additional '
+                    'approvals.',
+                    'Use the general light-work threshold under Youth Method D22. Round 10 × (18 − 15) '
+                    '÷ 18 to 1.667. The earlier exceptions cover specified sectors.',
+                    'https://www.lex.uz/mact/6257291',
+                    'https://gov.uz/en/bv/news/view/243393'),
+ ('UZB', 'WORKPERMIT'): (1.111,
+                         1.111,
+                         'General entry into employment is at 16. The route at 15 with written '
+                         'parental consent covers light work by students.',
+                         'Labour Code, Articles 20 and 118',
+                         'General employment',
+                         '16',
+                         'Earlier routes cover light work or specified sectors. The definition of the '
+                         'work changes as well as the approval requirement.',
+                         'Youth Method D27 treats light work separately. Keep the age-16 score of '
+                         '1.111 and replace the old open-band proxy with the statutory age.',
+                         'https://www.lex.uz/mact/6257291',
+                         'https://gov.uz/en/bv/news/view/243393')}
+assert not (december_review.keys() & observations.keys())
+observations.update(december_review)

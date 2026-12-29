@@ -156,7 +156,9 @@ def compile_edition(folder):
         (folder/name).unlink(missing_ok=True)
         (OUT/'data'/name).unlink(missing_ok=True)
     method=folder/'METHODOLOGY.md'
-    body=method.read_text(encoding='utf8').split('The 2026.2 changes')[0]
+    body, revision = method.read_text(encoding='utf8').split('The 2026.2 changes and sources are listed in CHANGES.csv. ')
+    body += '## 9. Web revision, 29 December 2026 UTC\n\n' + revision.split(' The original 2026.1 archive')[0]
+    body += '\n\nSee [all four decisions](https://mycroftroark.github.io/youth-rights-index/sources.html?status=revised) or CHANGES.csv in the complete edition.\n'
     body=body.replace('Publication update, 13 December 2026','Scoring narrow legal provisions').replace('The 2026.2 legal observations use existing scoring precedents. ','').replace(', following the Micronesia entries for service agreements and earnings in 2026.1','')
     method.write_text(''.join(line for line in body.splitlines(True) if '--baseline' not in line).rstrip()+'\n',encoding='utf8')
     sums=folder/'SHA256SUMS.txt'

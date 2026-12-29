@@ -41,7 +41,7 @@ for (iso,k),(old,grade,*fields) in observations.items():
  assert d[T].get(cell)==old and d[U]['A'+str(i)]==iso and d[U]['C'+str(i)]==k
  d[T][cell]=grade
  for col,x in zip('FGHIJKLM',fields):put(U,col,i,x)
- log.append([f'Y{len(log):03}',iso,value('Main','B',iso),k,T,cell,cell,old,grade,'Coverage' if old is None else 'Scoring',fields[0]+' '+fields[5],fields[1]+' | '+' | '.join(fields[-2:])])
+ log.append([f'Y{len(log):03}',iso,value('Main','B',iso),k,T,cell,cell,old,grade,'Coverage' if old is None else 'Evidence' if old == grade else 'Scoring',fields[0]+' '+fields[5],fields[1]+' | '+' | '.join(fields[-2:])])
 (root/'CHANGES.csv').write_bytes(v.contents(log))
 # The status describes the current score. Keep earlier reviews in the finding.
 relabelled=set()
@@ -158,11 +158,11 @@ with (root/'METHODOLOGY.md').open('a') as fp:fp.write('''
 
 The 2026.2 legal observations use existing scoring precedents. A narrow maritime route uses 0.375 times the ordinary age score, following the Micronesia entries for service agreements and earnings in 2026.1. Wage allocation means directing pay to a nominated recipient. Receiving pay alone does not qualify. Corporate entry alone uses 0.5, a court or party-led change of custody uses 2, and assisted borrowing uses 1. The source notes identify the scope of each proxy. The proxy grade describes the documented route only. Measured coverage counts a graded facet at its scheduled weight even when the underlying route is narrow.
 
-The 2026.2 changes and sources are listed in CHANGES.csv. The original 2026.1 archive is available at https://doi.org/10.5281/zenodo.25142918.
+The 2026.2 changes and sources are listed in CHANGES.csv. The 29 December 2026 web revision applies Article 78(3) to Albania’s daily hours, recognises Hungary’s approval route for independent residence at 16 and uses the general student threshold in Uzbekistan’s Article 118 for light work. Uzbekistan’s general entry score remains at age 16. The original 2026.1 archive is available at https://doi.org/10.5281/zenodo.25142918.
 ''')
 for n in ['Main','Rankings']:
  print(n,sum(value(n,'D',i)!= (gd if n=='Main' else yd)[n]['D'+str(j)] for j,i in enumerate([(gd if n=='Main' else yd)[n]['C'+str(r)] for r in range(5,189)],5)))
-report="# Global Liberty Index and Youth Rights Index 2026.2\n\nImproved research and scoring.\n"
+report="# Global Liberty Index and Youth Rights Index 2026.2\n\nWeb revision, 29 December 2026. Three adjusted grades and one source clarification. See CHANGES.csv for the full cumulative record since 2026.1.\n"
 (root/'REPORT.md').write_text(report)
 files=sorted(p for p in root.iterdir() if p.name!='SHA256SUMS.txt' and p.is_file())
 (root/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in files))
