@@ -42,6 +42,46 @@ for (iso,k),(old,grade,*fields) in observations.items():
  d[T][cell]=grade
  for col,x in zip('FGHIJKLM',fields):put(U,col,i,x)
  log.append([f'Y{len(log):03}',iso,value('Main','B',iso),k,T,cell,cell,old,grade,'Coverage' if old is None else 'Evidence' if old == grade else 'Scoring',fields[0]+' '+fields[5],fields[1]+' | '+' | '.join(fields[-2:])])
+# The second 29 December review supplies exact source locations and old grades.
+review=Path('provisions.csv').read_text(encoding='utf8')
+(root/'provisions.csv').write_bytes(review.encode('utf8'))
+items=list(csv.DictReader(io.StringIO(review)))
+by_cell={r['score_cell']:r for r in items}
+assert len(by_cell)==len(items)==66
+assert v.Counter(r['decision'] for r in items)=={'Age':5,'Comparator':13,'Scope':1,'Citation':39,'Reference repair':8}
+source_rows=set()
+for r in items:
+ iso,k,cell=r['iso3'],r['facet_code'],r['score_cell']
+ a=records[iso,k]
+ i=int(a['source_row'])
+ old,grade=float(r['previous_score']),float(r['revised_score'])
+ assert (iso,k) not in observations and d[T][cell]==old
+ assert a['score_cell']==cell and r['source_row']==a['source_row'] and value('Main','B',iso)==r['country']
+ assert (old!=grade)==bool(r['reason']) and 0<=grade<=10
+ if r['decision']=='Age':assert grade==v.r3(10*(18-int(r['age']))/18)
+ if old!=grade:d[T][cell]=grade
+ note=' '.join(s for s in (r['previous_basis'],r['finding'],r['qualifications'],r['application'],r['reason']) if s)
+ refs=' | '.join(s for s in (r['authority'],r['url'],r['second_url'],r['additional_check']) if s)
+ if k=='DIGITAL':
+  n='Youth Digital Model'
+  assert a['source_sheet']==n and cell=='X173' and i==174 and d[n]['B174']=='ARM' and old==grade
+  put(n,'P',i,r['url'])
+ else:
+  assert a['source_sheet']==U and d[U]['A'+str(i)]==iso and d[U]['C'+str(i)]==k
+  fields=[r['finding'],r['authority'],r['scope'],r['age'],r['qualifications'],r['application'],r['url'],r['second_url']]
+  for col,x in zip('FGHIJKLM',fields):put(U,col,i,x or None)
+  source_rows.add(str(i))
+ log.append([f'Y{len(log):03}',iso,r['country'],k,T,cell,cell,old,grade,'Evidence' if old==grade else 'Scoring',note,refs])
+# Corresponding supporting records also point to superseded document paths.
+for row,cell,field in [(3766,'X173','url'),(6832,'X173','url'),(6668,'N128','url'),(6669,'O128','url'),
+                       (5316,'J128','second_url'),(5119,'W128','url'),(5075,'F16','additional_check'),(5816,'N16','additional_check')]:
+ r=by_cell[cell]
+ assert d[U]['A'+str(row)]==r['iso3'] and d[U]['L'+str(row)].startswith('https://') and r[field]
+ if row==3766:
+  old=d[U]['L3766']
+  assert old in d[U]['F3766']
+  d[U]['F3766']=d[U]['F3766'].replace(old,r[field])
+ put(U,'L',row,r[field])
 (root/'CHANGES.csv').write_bytes(v.contents(log))
 # The status describes the current score. Keep earlier reviews in the finding.
 relabelled=set()
@@ -68,7 +108,7 @@ for iso in ix[T]:
  mass=sum(z*y for z,y in zip(w,q))
  legal=sum((x or 0)*z*y for x,z,y in zip(a,w,q))/mass
  core=see(C,'AH');youth=v.r3(.3*core+.7*legal)
- if iso not in {r[0] for r in changes} | {k[0] for k in observations}:assert youth==see(C,'C')
+ if iso not in {r[0] for r in changes} | {k[0] for k in observations} | {r['iso3'] for r in items}:assert youth==see(C,'C')
  setfields(T,['Y','Z','AD','AE'],[count,classified[iso],mass,.7*legal])
  setfields(C,'CDEFG',[youth,classified[iso],count,mass,v.r3(youth-core)])
  setfields('Rankings','DEFG',[youth,count,mass,v.r3(legal)])
@@ -136,6 +176,8 @@ def patchbook(p,original):
     for key in observations:
      row=records[key]['source_row']
      text=re.sub(r'(<row r="'+row+r'"[^>]*? ht=")[0-9.]+(")',lambda m:m[1]+'108'+m[2],text)
+    for row in source_rows:
+     text=re.sub(r'(<row r="'+row+r'"[^>]*? ht=")[0-9.]+(")',lambda m:m[1]+'126'+m[2],text)
     b=text.encode()
    dest.writestr(zipfile.ZipInfo(f,(2026,12,13,0,0,0)),b,compress_type=8)
  p.with_suffix('.tmp').replace(p)
@@ -158,11 +200,13 @@ with (root/'METHODOLOGY.md').open('a') as fp:fp.write('''
 
 The 2026.2 legal observations use existing scoring precedents. A narrow maritime route uses 0.375 times the ordinary age score, following the Micronesia entries for service agreements and earnings in 2026.1. Wage allocation means directing pay to a nominated recipient. Receiving pay alone does not qualify. Corporate entry alone uses 0.5, a court or party-led change of custody uses 2, and assisted borrowing uses 1. The source notes identify the scope of each proxy. The proxy grade describes the documented route only. Measured coverage counts a graded facet at its scheduled weight even when the underlying route is narrow.
 
-The 2026.2 changes and sources are listed in CHANGES.csv. The 29 December 2026 web revision applies Article 78(3) to Albania’s daily hours, recognises Hungary’s approval route for independent residence at 16 and uses the general student threshold in Uzbekistan’s Article 118 for light work. Uzbekistan’s general entry score remains at age 16. The original 2026.1 archive is available at https://doi.org/10.5281/zenodo.25142918.
+The 2026.2 changes and sources are listed in CHANGES.csv. The first 29 December 2026 web revision applied Article 78(3) to Albania’s daily hours, recognised Hungary’s approval route for independent residence at 16 and used the general student threshold in Uzbekistan’s Article 118 for light work. Uzbekistan’s general entry score remains at age 16.
+
+The second review on 29 December covers 66 additional records in ten jurisdictions. Five grades change with the legal age. Thirteen follow the existing treatment of comparable rights and one adjusts the scope of an age-16 confidentiality provision. The other 47 grades stay unchanged. The file provisions.csv separates the legal finding from the conditions, supporting evidence, earlier basis and scoring decision. Its previous_score refers to the preceding web tables. The comparison in CHANGED_VALUES.csv still starts with 2026.1. The original 2026.1 archive is available at https://doi.org/10.5281/zenodo.25142918.
 ''')
 for n in ['Main','Rankings']:
  print(n,sum(value(n,'D',i)!= (gd if n=='Main' else yd)[n]['D'+str(j)] for j,i in enumerate([(gd if n=='Main' else yd)[n]['C'+str(r)] for r in range(5,189)],5)))
-report="# Global Liberty Index and Youth Rights Index 2026.2\n\nWeb revision, 29 December 2026. Three adjusted grades and one source clarification. See CHANGES.csv for the full cumulative record since 2026.1.\n"
+report="# Global Liberty Index and Youth Rights Index 2026.2\n\nWeb revision, 29 December 2026, second review. See provisions.csv for the 66 decisions in this review and CHANGES.csv for the cumulative record since 2026.1. The first review changed three grades. This review changes 19. Neither changes scored coverage.\n"
 (root/'REPORT.md').write_text(report)
 files=sorted(p for p in root.iterdir() if p.name!='SHA256SUMS.txt' and p.is_file())
 (root/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in files))
