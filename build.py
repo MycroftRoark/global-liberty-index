@@ -25,6 +25,13 @@ for asset in ('googled4a65fb93fe30bdd.html','9d0db86936f3d0be6119ade41431331d.tx
 with ZipFile(ROOT/'flags.zip') as z:
     z.extractall(OUT/'flags')
 shutil.copyfile(MASTER,OUT/MASTER.name)
+prior = ROOT/'GLI_2026.2_2026-12-27_tables.zip'
+assert hashlib.sha256(prior.read_bytes()).hexdigest() == '81e4e1ba823d8bdfa5b42769ada711ed6dafd77f12e95254e0642f0ff1313c37'
+shutil.copyfile(prior,OUT/prior.name)
+revised = ROOT/'GLI_2026.2_2026-12-29_tables.zip'
+assert hashlib.sha256(revised.read_bytes()).hexdigest() == 'cae92e90a02d923c6c61274b6894c8dc73207e4bdd68bd42ad60173894e6fa74'
+shutil.copyfile(revised,OUT/revised.name)
+shutil.copyfile(ROOT/'GLI_2026.2_2026-12-29.bib',OUT/'GLI_2026.2_2026-12-29.bib')
 
 def dump(path,obj):
     path.parent.mkdir(exist_ok=True)
@@ -177,7 +184,7 @@ def compile_edition(folder):
              '.csv':'text/csv','.zip':'application/zip'}
     metadata={'@context':'https://schema.org','@type':'Dataset',
               'name':'Global Liberty Index and Youth Rights Index',
-              'version':edition,'url':url,'license':url+'data/LICENSE',
+              'version':edition,'dateModified':'2026-12-29','url':url,'license':url+'data/LICENSE',
               'creator':{'@type':'Organization','name':'Global Liberty Index'},
               'description':'A libertarian measure of individual liberty, covering property, exchange, expression, migration, firearms, conscription and youth rights across 184 jurisdictions.',
               'keywords':['individual liberty','economic freedom','freedom of expression','immigration','firearms','conscription','youth rights'],
@@ -227,6 +234,8 @@ def compile_edition(folder):
         <h1>{name} {edition}</h1><p>{description}</p>
         <p><a href="./">Global rankings</a> · <a href="youth.html">Youth rankings</a> ·
         <a href="{MASTER.name}">Download edition</a> · <a href="data/METHODOLOGY.md">Methodology</a></p>
+        <p>Global Liberty Index (2026). <cite>Global Liberty Index and Youth Rights Index 2026</cite> (Version {edition}, 29 December 2026 UTC, second review) [Dataset].
+        <a href="{revised.name}">Dated CSV bundle</a> · <a href="GLI_2026.2_2026-12-29.bib" download>BibTeX</a> · <a href="https://doi.org/{doi}">Original release</a></p>
         <table><thead><tr><th>Rank</th><th>Jurisdiction</th><th>Score / 10</th></tr></thead>
         <tbody>{''.join(map(row,ordered))}</tbody></table></div>"""
         content=html.replace('<!-- edition metadata -->','\n'.join(tags))
