@@ -4,7 +4,7 @@ title: "Global Liberty Index and Youth Rights Index"
 type: dataset
 authors:
   - name: "Global Liberty Index"
-version: "2026.2"
+version: "2026.2-20261229"
 
 abstract: "A comparative dataset of economic, personal and other individual liberties across 184 countries and jurisdictions, with a standalone Youth Rights Index and an eight-indicator freedom of expression and information model."
 keywords:
@@ -15,5 +15,5 @@ keywords:
   - comparative indices
 repository-code: "https://github.com/MycroftRoark/global-liberty-index"
 url: "https://mycroftroark.github.io/global-liberty-index/"
-doi: "10.5281/zenodo.25167710"
-date-released: "2026-12-13"
+doi: "10.5281/zenodo.25825810"
+date-released: "2026-12-29"

@@ -1,12 +1,12 @@
 [![Global Liberty Index 2026.2. Map of 184 jurisdictions and five highest scores.](figures/global-2026.2.png)](https://mycroftroark.github.io/global-liberty-index/)
 
-[![DOI 10.5281/zenodo.25167710](https://zenodo.org/badge/DOI/10.5281/zenodo.25167710.svg)](https://doi.org/10.5281/zenodo.25167710)
+[![DOI 10.5281/zenodo.25825810](https://zenodo.org/badge/DOI/10.5281/zenodo.25825810.svg)](https://doi.org/10.5281/zenodo.25825810)
 
 **2026 edition · 184 jurisdictions**
 
-The [web tables](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2.zip) and the original Zenodo archive both carry the 2026.2 label. The [27 December tables (CSV bundle)](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2_2026-12-27_tables.zip) added five earnings observations. The [first revision of 29 December 2026 UTC](https://mycroftroark.github.io/youth-rights-index/sources.html?status=revised) changes three grades for Albania, Hungary and Uzbekistan, with one additional source clarification. The [second review that day](https://mycroftroark.github.io/youth-rights-index/sources.html?status=provisions) documents 66 records, including [19 grade changes](https://mycroftroark.github.io/youth-rights-index/sources.html?status=adjusted). Compare the previous and current grades in [provisions.csv](provisions.csv). The earlier legal observations and original archive remain available. [Compare coverage and check the youth evidence](https://mycroftroark.github.io/youth-rights-index/#evidence).
+The [current tables](https://doi.org/10.5281/zenodo.25825810) cover the second review of 29 December. The [27 December tables (CSV bundle)](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2_2026-12-27_tables.zip) added five earnings observations. The [first revision of 29 December 2026 UTC](https://mycroftroark.github.io/youth-rights-index/sources.html?status=revised) changes three grades for Albania, Hungary and Uzbekistan, with one additional source clarification. The [second review that day](https://mycroftroark.github.io/youth-rights-index/sources.html?status=provisions) documents 66 records, including [19 grade changes](https://mycroftroark.github.io/youth-rights-index/sources.html?status=adjusted). Compare the previous and current grades in [provisions.csv](provisions.csv). The earlier legal observations and original archive remain available. [Compare coverage and check the youth evidence](https://mycroftroark.github.io/youth-rights-index/#evidence).
 
-[Global rankings](https://mycroftroark.github.io/global-liberty-index/) · [Youth rankings](https://mycroftroark.github.io/youth-rights-index/) · [Standalone youth dataset](https://doi.org/10.5281/zenodo.25167772) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Methodology](https://mycroftroark.github.io/global-liberty-index/#method) · [Download 2026.2](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2.zip)
+[Global rankings](https://mycroftroark.github.io/global-liberty-index/) · [Youth rankings](https://mycroftroark.github.io/youth-rights-index/) · [Standalone youth dataset](https://doi.org/10.5281/zenodo.25825816) · [Compare countries](https://mycroftroark.github.io/global-liberty-index/#compare/SGP,CHE) · [Methodology](https://mycroftroark.github.io/global-liberty-index/#method) · [Download 2026.2](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2.zip)
 
 **How freely can people live, work and use their property?** The Global Liberty Index compares 184 jurisdictions on a libertarian standard of negative liberty. It builds on Cato, Fraser and Heritage, giving more restrictions a separate score and testing specific acts against law and practice.
 
@@ -48,7 +48,7 @@ Seven jurisdictions stay in the top ten when Economic, Personal and Other each r
 <details>
 <summary>Reproduce the comparison with two CSV files and Python</summary>
 
-Download the [global scores](https://mycroftroark.github.io/global-liberty-index/data/GLI_Global_Liberty_2026.csv) and [sensitivity results](https://mycroftroark.github.io/global-liberty-index/data/GLI_Sensitivity_2026.csv) from the same edition. For the exact 2026.2 files, use the [archived release](https://doi.org/10.5281/zenodo.25167710). Run this in the directory containing the CSV files. The rows are in different orders, so match them by `iso3`.
+Download the [global scores](https://mycroftroark.github.io/global-liberty-index/data/GLI_Global_Liberty_2026.csv) and [sensitivity results](https://mycroftroark.github.io/global-liberty-index/data/GLI_Sensitivity_2026.csv) from the same edition. For the original 13 December files, use the [first 2026.2 archive](https://doi.org/10.5281/zenodo.25167710). Run this in the directory containing the CSV files. The rows are in different orders, so match them by `iso3`.
 
 ```python
 import csv
@@ -75,11 +75,11 @@ The columns are the jurisdiction code, published rank and equal-weight rank. The
 
 ## Data and citation
 
-Global Liberty Index (2026). *Global Liberty Index and Youth Rights Index 2026* (Version 2026.2) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25167710
+Global Liberty Index (2026). *Global Liberty Index and Youth Rights Index 2026* (Version 2026.2-20261229) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25825810
 
 [Methodology](https://mycroftroark.github.io/global-liberty-index/data/METHODOLOGY.md) · [Data dictionary](https://mycroftroark.github.io/global-liberty-index/data/DATA_DICTIONARY.md) · [Citation metadata](CITATION.cff) · [Data and sources](https://mycroftroark.github.io/global-liberty-index/#data)
 
-For the revised scores, cite the 29 December 2026 UTC web revision, second review. [Dated CSV bundle](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2_2026-12-29_tables.zip) · [BibTeX](GLI_2026.2_2026-12-29.bib) · [Source for this revision](https://github.com/MycroftRoark/global-liberty-index/tree/6bf2f66af81713a8fd88ed519ae4e3da843796c9). CHANGES.csv in the archive records the cumulative decisions since 2026.1.
+[Dated CSV bundle](https://mycroftroark.github.io/global-liberty-index/GLI_2026.2_2026-12-29_tables.zip) · [BibTeX](GLI_2026.2_2026-12-29.bib) · [Source for this revision](https://github.com/MycroftRoark/global-liberty-index/tree/6bf2f66af81713a8fd88ed519ae4e3da843796c9). CHANGES.csv in the archive records the cumulative decisions since 2026.1.
 
 The master ZIP includes both workbooks, nine CSV exports, research documentation and a standard-library Python verifier. Unpack into an empty directory and run `python verify.py` there. Use ISO3 to join tables, including XKX for Kosovo. Source years vary. The [license](LICENSE) covers original GLI material only. See RIGHTS.md inside the archive for source credits and [NOTICE.txt](NOTICE.txt) for site assets.
 

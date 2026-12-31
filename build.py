@@ -51,14 +51,16 @@ def compile_edition(folder):
     year=book.stem.split('_')[-1]
     edition=MASTER.stem.removeprefix('GLI_')
     assert edition.startswith(year+'.')
-    # The public citation extends the sealed archive only with Zenodo publication fields.
+    # Check the revised citation against the sealed edition except for its version and publication fields.
+    publication_version = edition+'-20261229'
     original=(folder/'CITATION.cff').read_text(encoding='utf8').rstrip()
     citation=(ROOT/'CITATION.cff').read_text(encoding='utf8').rstrip()
+    original=original.replace(f'\nversion: "{edition}"', f'\nversion: "{publication_version}"')
     assert citation.startswith(original)
     extra=citation[len(original):]
     match=re.fullmatch(r'\ndoi: "(10\.5281/zenodo\.\d+)"\ndate-released: "(\d{4}-\d{2}-\d{2})"',extra)
-    assert not extra or match, 'Unexpected deviation from the archived citation'
-    doi,published=match.groups() if match else (None,None)
+    assert match, 'Unexpected deviation from the archived citation'
+    doi,published=match.groups()
     shutil.copyfile(ROOT/'CITATION.cff',OUT/'CITATION.cff')
     assert (folder/'LICENSE').read_bytes()==(ROOT/'LICENSE').read_bytes()
     d=v.readbook(book,False)
@@ -184,7 +186,7 @@ def compile_edition(folder):
              '.csv':'text/csv','.zip':'application/zip'}
     metadata={'@context':'https://schema.org','@type':'Dataset',
               'name':'Global Liberty Index and Youth Rights Index',
-              'version':edition,'dateModified':'2026-12-29','url':url,'license':url+'data/LICENSE',
+              'version':publication_version,'dateModified':'2026-12-29','url':url,'license':url+'data/LICENSE',
               'creator':{'@type':'Organization','name':'Global Liberty Index'},
               'description':'A libertarian measure of individual liberty, covering property, exchange, expression, migration, firearms, conscription and youth rights across 184 jurisdictions.',
               'keywords':['individual liberty','economic freedom','freedom of expression','immigration','firearms','conscription','youth rights'],
@@ -234,8 +236,8 @@ def compile_edition(folder):
         <h1>{name} {edition}</h1><p>{description}</p>
         <p><a href="./">Global rankings</a> · <a href="youth.html">Youth rankings</a> ·
         <a href="{MASTER.name}">Download edition</a> · <a href="data/METHODOLOGY.md">Methodology</a></p>
-        <p>Global Liberty Index (2026). <cite>Global Liberty Index and Youth Rights Index 2026</cite> (Version {edition}, 29 December 2026 UTC, second review) [Dataset].
-        <a href="{revised.name}">Dated CSV bundle</a> · <a href="GLI_2026.2_2026-12-29.bib" download>BibTeX</a> · <a href="https://doi.org/{doi}">Original release</a></p>
+        <p>Global Liberty Index (2026). <cite>Global Liberty Index and Youth Rights Index 2026</cite> (Version {publication_version}, 29 December 2026 UTC, second review) [Dataset]. Zenodo. <a href="https://doi.org/{doi}">{doi}</a>.
+        <a href="{revised.name}">Dated CSV bundle</a> · <a href="GLI_2026.2_2026-12-29.bib" download>BibTeX</a> · <a href="https://doi.org/10.5281/zenodo.25167710">Original release</a></p>
         <table><thead><tr><th>Rank</th><th>Jurisdiction</th><th>Score / 10</th></tr></thead>
         <tbody>{''.join(map(row,ordered))}</tbody></table></div>"""
         content=html.replace('<!-- edition metadata -->','\n'.join(tags))
